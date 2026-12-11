@@ -1,10 +1,10 @@
 #include "test.h"
 
-#include <rulecat/rulecat.h>
+#include <toulmin/toulmin.h>
 
-/* 기본 Context 구현(rc_map_context)의 get/set/미존재 키 동작 검증. */
+/* 기본 Context 구현(toulmin_map_context)의 get/set/미존재 키 동작 검증. */
 void test_map_context(void) {
-    rc_context *ctx = rc_map_context_create();
+    toulmin_context *ctx = toulmin_map_context_create();
     ASSERT_NOT_NULL(ctx);
     if (!ctx) return;
 
@@ -30,8 +30,8 @@ void test_map_context(void) {
     ASSERT_PTR_EQ(ctx->get(ctx, "name"), (void *)nm);
     ASSERT_PTR_EQ(ctx->get(ctx, "age"), &b);
 
-    rc_map_context_destroy(ctx);
+    toulmin_map_context_destroy(ctx);
 
     /* NULL 안전 */
-    rc_map_context_destroy(NULL);
+    toulmin_map_context_destroy(NULL);
 }

@@ -9,28 +9,28 @@ TSRC := $(wildcard tests/*.c)
 
 .PHONY: build test example clean install
 
-build: librulecat.a
+build: libtoulmin.a
 
-librulecat.a: $(OBJ)
+libtoulmin.a: $(OBJ)
 	$(AR) rcs $@ $^
 
-test: librulecat.a
+test: libtoulmin.a
 	@mkdir -p build
-	$(CC) $(CFLAGS) $(TSRC) librulecat.a -lm -o build/test_rulecat
-	./build/test_rulecat
+	$(CC) $(CFLAGS) $(TSRC) libtoulmin.a -lm -o build/test_toulmin
+	./build/test_toulmin
 
 # quickstart 예제 빌드·실행 (README quick start 원본이 실제로 컴파일되는지 확인)
-example: librulecat.a
+example: libtoulmin.a
 	@mkdir -p build
-	$(CC) $(CFLAGS) examples/quickstart.c librulecat.a -lm -o build/quickstart
+	$(CC) $(CFLAGS) examples/quickstart.c libtoulmin.a -lm -o build/quickstart
 	./build/quickstart
 
-install: librulecat.a
-	install -d $(DESTDIR)$(PREFIX)/lib $(DESTDIR)$(PREFIX)/include/rulecat
-	install -m 644 librulecat.a $(DESTDIR)$(PREFIX)/lib/
-	install -m 644 include/rulecat/rulecat.h $(DESTDIR)$(PREFIX)/include/rulecat/
+install: libtoulmin.a
+	install -d $(DESTDIR)$(PREFIX)/lib $(DESTDIR)$(PREFIX)/include/toulmin
+	install -m 644 libtoulmin.a $(DESTDIR)$(PREFIX)/lib/
+	install -m 644 include/toulmin/toulmin.h $(DESTDIR)$(PREFIX)/include/toulmin/
 	install -d $(DESTDIR)$(PREFIX)/lib/pkgconfig
-	sed "s|@PREFIX@|$(PREFIX)|" rulecat.pc.in > $(DESTDIR)$(PREFIX)/lib/pkgconfig/rulecat.pc
+	sed "s|@PREFIX@|$(PREFIX)|" toulmin.pc.in > $(DESTDIR)$(PREFIX)/lib/pkgconfig/toulmin.pc
 
 clean:
-	rm -rf $(OBJ) librulecat.a build
+	rm -rf $(OBJ) libtoulmin.a build
