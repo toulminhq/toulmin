@@ -4,12 +4,27 @@
   <img src="images/toulmin.webp" alt="toulmin" width="100%">
 </p>
 
-[![version](https://img.shields.io/badge/version-0.13.2-blue)](https://github.com/park-jun-woo/toulmin/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 **if-else를 그만 중첩하라. 규칙을 선언하고, 관계를 선언하라.**
 
-TypeScript, Python, Go 룰 엔진. 규칙은 함수다. 예외는 그래프 엣지다. DSL 없음. 사이드카 없음. 새 언어 없음.
+TypeScript, Python, Go, C 룰 엔진(Rust 구현 중). 규칙은 함수다. 예외는 그래프 엣지다. DSL 없음. 사이드카 없음. 새 언어 없음.
+
+이 저장소는 toulmin의 색인이다: 모든 포트가 공유하는 개념, 논문, 언어별 저장소 링크를 담는다. 포트마다 자기 저장소가 있고 설치·사용법·API 세부는 그 저장소의 README에 있다.
+
+## 저장소
+
+| 언어 | 저장소 | 패키지 | 설치 |
+|---|---|---|---|
+| Go | [toulmingo](https://github.com/toulminhq/toulmingo) | `github.com/toulminhq/toulmingo/pkg/toulmin` | `go get github.com/toulminhq/toulmingo/pkg/toulmin` |
+| TypeScript | [toulmints](https://github.com/toulminhq/toulmints) | npm `rulecat` | `npm install rulecat` |
+| Python | [toulminpy](https://github.com/toulminhq/toulminpy) | PyPI `rulecat` (planned) | `pip install rulecat` |
+| C | [toulminc](https://github.com/toulminhq/toulminc) | `rulecat` (C11 정적 라이브러리) | 저장소를 vendoring하고 `make build`, 또는 `make install` (그 README 참조) |
+| Rust | [toulminrust](https://github.com/toulminhq/toulminrust) | crate `rulecat` | `cargo add rulecat --git https://github.com/toulminhq/toulminrust` |
+
+Go 포트가 참조 구현이다. AI 에이전트용 매뉴얼은 [toulmingo `MANUAL.md`](https://github.com/toulminhq/toulmingo/blob/main/MANUAL.md)다.
+
+## 예시
 
 ### TypeScript
 
@@ -91,15 +106,9 @@ if user != nil {
 
 toulmin: **요구사항마다 2줄, 기존 코드 변경 없음.** if-else: **매번 전체 구조 재작성.**
 
-## 설치
-
-```bash
-npm install rulecat          # TypeScript
-pip install rulecat          # Python (planned)
-go get github.com/park-jun-woo/toulmin/go/pkg/toulmin  # Go
-```
-
 ## 핵심 개념
+
+아래 개념은 모든 포트가 공유한다. 예시는 Go 이름으로 쓴다. 언어별 API는 각 저장소의 README를 본다.
 
 ### 규칙은 함수다
 
@@ -244,129 +253,24 @@ partial.Attacks(rule, 0.5)  // 적용도를 최대 절반만 깎는 예외
 overdrawn := g.Counter(isOverdrawn).Level(toulmin.Fail)
 ```
 
-### 평가 옵션
-
-```go
-ctx := toulmin.NewContext()
-ctx.Set("req", req)
-results, _ := g.Evaluate(ctx)                                                         // 기본 (h-Categoriser)
-results, _ = g.Evaluate(ctx, toulmin.EvalOption{Trace: true})                          // trace 포함
-results, _ = g.Evaluate(ctx, toulmin.EvalOption{Duration: true})                       // 소요시간 측정 (trace 자동 활성화)
-```
-
-`EvalOption`으로 평가 동작을 제어한다: `Method` (Matrix/Recursive (planned)), `Trace` (TraceEntry 수집), `Duration` (규칙별 실행 시간 측정).
-
-### 텐서 평가 (Python, 선택)
-
-`evaluate_tensor`는 같은 판정을 PyTorch로 그래프 전체에 한꺼번에 계산한다(`pip install rulecat[torch]`. `import rulecat`에는 torch가 필요 없다). 노드는 위상 순서로 놓고, `f_counter[..., i, j]`와 `f_except[..., i, j]`에 공격자 `j < i`가 대상 `i`를 공격하는 세기를 넣는다(대각선과 그 위는 오류). 앞쪽 배치 차원은 브로드캐스트되고 결과는 미분 가능하다.
-
-```python
-from rulecat import evaluate_tensor
-verdict, applicability = evaluate_tensor(v, q, f_counter, f_except)  # v [..., N], q [N], f_* [..., N, N]
-```
-
-공격자는 `Graph.evaluate`처럼 자신의 최종 판정으로 기여한다(정확, 근사 없음). `by_level=True`는 서로 의존하지 않는 노드를 함께 계산하며 값은 같다. strict·`supersedes`·trace·`run`은 다루지 않는다.
-
-### Spec
-
-spec 값은 `Spec` 인터페이스를 구현해야 한다:
-
-```go
-type Spec interface {
-    SpecName() string
-    Validate() error
-}
-```
-
-같은 함수 + 다른 spec = 다른 규칙. 클로저 팩토리 없이 규칙을 재사용한다:
-
-```go
-g := toulmin.NewGraph("access")
-admin  := g.Rule(isInRole).With(&RoleSpec{Role: "admin"})
-editor := g.Rule(isInRole).With(&RoleSpec{Role: "editor"}).Qualifier(0.8)
-```
-
-spec이 `nil`이면 규칙에 판정 기준이 필요 없다는 뜻이다. Spec 구조체에 func 필드는 금지된다 — `Validate()`가 이를 거부한다.
-
-## Trace
-
-`EvalOption{Trace: true}`로 각 규칙의 판정 근거를 추적한다:
-
-```go
-ctx := toulmin.NewContext()
-results, _ := g.Evaluate(ctx, toulmin.EvalOption{Trace: true})
-for _, t := range results[0].Trace {
-    fmt.Printf("%s role=%s activated=%v level=%v excluded=%v evidence=%v\n",
-        t.Name, t.Role, t.Activated, t.Level, t.Excluded, t.Evidence)
-}
-```
-
-`Excluded`는 크리스프하게 배제(superseded)된 노드를 표시하고, `Level`은 그 크리스프 리포팅 레벨이다(위 참조). `Evidence`는 규칙 함수의 두 번째 반환값이다 — 위치·수량이 명시된 위반을 담으려면 `Fact{Where, Expected, Actual}`를 반환하고 하류에서 `t.Evidence.(toulmin.Fact)`로 회수한다.
-
-모더레이션 로그, 감사 추적, 디버깅 — 별도 로깅 없이 엔진이 제공한다.
-
 ## Run
 
 `Evaluate`는 판정하고 반환만 한다 — 순수하고 멱등하다. `Run`은 먼저 판정한 뒤 **행동한다**:
 전체 패스를 수행하고, **Active** 노드마다 핸들러를 하나 발화한다. 노드는 규칙이 적용되고
 **우세**할 때(`activated && verdict > 0`) Active이며, 이벤트는 이 하나뿐이다. 다른 노드의
-결과가 궁금하면 반환된 `trace`를 읽는다: `verdict > 0` 우세, `verdict <= 0` 패배,
+결과가 궁금하면 반환된 trace를 읽는다: `verdict > 0` 우세, `verdict <= 0` 패배,
 `activated == false` 미적용.
 
-```go
-g.Rule(isAuthenticated).
-    RunOn(func(self toulmin.TraceEntry, t toulmin.Trace) error {
-        return audit(self)                  // self = 이 핸들러가 달린 자기 노드 (적용되어 우세)
-    })
+**실행 합성(execution composition).** 규칙은 자기 노드가 **Active**일 때 같은 ctx로 하위
+그래프를 Run하도록 선언할 수 있다 — 그래프의 그래프. 판정은 `Attacks`를 따라 *위로* 합성되고
+(verdict가 위로 흐른다), 실행은 `Run`을 따라 *아래로* 합성된다(하위 그래프의 verdict는 격리되고
+에러만 전파된다). 실행 합성은 DAG여야 한다 — 사이클은 사전에 거부되고, 깊이는 64로 제한된다.
 
-results, trace, err := g.Run(ctx)  // []EvalResult, Trace, error
-```
-
-핸들러는 등록 순서로 발화하며, 첫 핸들러 에러에서 `Run`이 멈춘다. 핸들러는 자기 노드의 entry인
-`self`와 읽기 전용 `Trace` `t`를 받는다 — `t`는 `Run`이 반환하는 값과 동일하다 — `Trace` 메서드는
-정확히 셋이다: `t.All()`(전 노드의 `TraceEntry`, 등록 순서), `t.Get(name)`(짧은 이름으로 한 노드
-조회), `t.Ctx()`(이 Run의 컨텍스트). `self`는 첫 인자로 엔진이 직접 건넨다 — 자기 줄을 이름으로
-다시 찾을 필요가 없다(entry 이름에 동적 접미사가 붙으면 `t.Get("X")` 자기-조회가 취약했다). 각 `TraceEntry`는 **Claim**(`Name`), **Ground**(`Ground` = ctx
-그대로), **Backing**(`Specs`), **Verdict**를 노출하므로 별도 뷰 없이 감사·설명·gradient 임계값
-판정이 가능하다. 공격자 직접 조회 API는 없다 — `t.All()[i].Verdict`로 추론한다. `ctx`는
-가변(부수효과 전파)이고, trace가 판정 기록이다. trace를 JSON으로 내보낸다면 `ctx`(= `Ground`)에
-직렬화 가능한 값만 담아야 한다.
-
-### 실행 합성 (execution composition)
-
-`rule.Run(g)`는 노드가 **Active**일 때 같은 ctx로 하위 그래프 `g`를 Run하도록 선언한다 —
-그래프의 그래프. 판정은 `Attacks`를 따라 *위로* 합성되고(verdict가 위로 흐른다), 실행은
-`Run`을 따라 *아래로* 합성된다(하위 그래프의 verdict는 격리되고 에러만 전파된다). 실행 합성은
-DAG여야 한다 — 사이클은 사전에 거부되고, 깊이는 64로 제한된다.
-
-```go
-order := g.Rule(orderPlaced)
-order.RunOn(logOrder).Run(notifyGraph)   // Active order → notify 그래프 Run
-```
-
-`RunOn` 핸들러 + `Run(g)` 실행 합성은 Go, TypeScript, Python 포트 모두에서 제공된다.
-
-## 프레임워크 패키지
-
-코어 위에 도메인별 프레임워크를 제공한다. 규칙 함수와 래퍼가 미리 구현되어 있다.
-
-| 패키지 | 도메인 | 핵심 API |
-|---|---|---|
-| `pkg/toulmin` | 코어 엔진 | `Graph`, `EvalOption` |
-| `tanglstd/policy` | 접근 제어 (인증, 인가, IP, Rate limit) | `Guard` (net/http 미들웨어) |
-| `tanglstd/state` | 상태 전이 (FSM) | `Machine.Can`, `Mermaid()` |
-| `tanglstd/approve` | 다단계 결재 | `Flow.Evaluate` |
-| `tanglstd/price` | 할인 판정 (쿠폰, 멤버십) | `Pricer.Evaluate` |
-| `tanglstd/feature` | 피처 플래그 (롤아웃, 토글) | `Flags.IsEnabled` |
-| `tanglstd/moderate` | 콘텐츠 모더레이션 (혐오, 스팸) | `Moderator.Review` |
-
-프레임워크 패키지와 TANGL 런타임 패키지(auth, cache, response, queue 등)는 별도 저장소 [github.com/park-jun-woo/tanglstd](https://github.com/park-jun-woo/tanglstd)에 있고 `github.com/park-jun-woo/tanglstd/<패키지>`로 import한다. 이 저장소에는 코어 `pkg/toulmin`만 남아 있다.
-
-프레임워크 없이 코어만 써도 된다. 위 킬러 예제처럼 직접 규칙 함수를 작성하는 게 가장 유연하다.
+`RunOn` 핸들러 + `Run(g)` 실행 합성은 Go, TypeScript, Python, C 포트 모두에서 제공된다. 핸들러 시그니처, trace API, 평가 옵션, spec, 테스트 헬퍼, 프레임워크 패키지는 각 언어 저장소에 있다([저장소](#저장소) 참조).
 
 ## TANGEUL
 
-이 엔진 위에 컴파일되는 마크다운 정책 언어 TANGEUL(파서·검증기·코드 생성·effect 분석·saga 런타임·`tangl` CLI)은 별도 저장소에 있다: [github.com/park-jun-woo/tangl](https://github.com/park-jun-woo/tangl).
+이 엔진 위에 컴파일되는 마크다운 정책 언어 TANGEUL(파서·검증기·코드 생성·effect 분석·saga 런타임·`tango` CLI)은 별도 저장소에 있다: [github.com/toulminhq/tango](https://github.com/toulminhq/tango).
 
 ## 왜 toulmin인가
 
@@ -381,7 +285,7 @@ order.RunOn(logOrder).Run(notifyGraph)   // Active order → notify 그래프 Ru
 
 | | toulmin | OPA | Casbin | Cedar |
 |---|---|---|---|---|
-| 규칙 언어 | **TS/Python/Go 함수** | Rego (DSL) | PERM 모델 (설정) | Cedar (DSL) |
+| 규칙 언어 | **TS/Python/Go/C 함수** | Rego (DSL) | PERM 모델 (설정) | Cedar (DSL) |
 | 예외 처리 | **defeats graph** | 규칙 우선순위 | 정책 우선순위 | forbid/permit |
 | 예외의 예외 | **Except** | 없음 | 없음 | 없음 |
 | 판정 | **연속값 [-1,1]** | allow/deny | allow/deny | allow/deny |
@@ -397,34 +301,9 @@ order.RunOn(logOrder).Run(notifyGraph)   // Active order → notify 그래프 Ru
 | strict/defeasible/defeater | Nute (1994) |
 | h-Categoriser | Amgoud & Ben-Naim (2013, 2017) |
 
-## 테스트
+## 논문
 
-`RunCases`로 테이블 드리븐 정책 테스트를 보일러플레이트 없이 작성한다:
-
-```go
-func TestAccessPolicy(t *testing.T) {
-    g := buildAccessGraph()
-    toulmin.RunCases(t, g, []toulmin.TestCase{
-        {Name: "admin 허용",      Context: &Ctx{Role: "admin"},  Expect: toulmin.VerdictAbove(0)},
-        {Name: "차단 IP 거부",     Context: &Ctx{IP: "blocked"},  Expect: toulmin.VerdictAtMost(0)},
-        {Name: "미인증 거부",      Context: &Ctx{User: nil},      Expect: toulmin.NoResult},
-        {Name: "부분 재정의",      Context: &Ctx{Role: "editor"}, Expect: toulmin.VerdictBetween(0, 0.5)},
-    })
-}
-```
-
-| Expectation | 조건 |
-|---|---|
-| `VerdictAbove(v)` | verdict > v |
-| `VerdictAtMost(v)` | verdict <= v |
-| `VerdictBetween(lo, hi)` | lo < verdict <= hi |
-| `NoResult` | 활성 warrant 없음 |
-
-## CLI
-
-```bash
-toulmin evaluate    # 예시 실행
-```
+- [Claim, Not Fact: 툴민 논증 모델의 소프트웨어 규칙 엔진 적용](paper-toulmin-applying.ko.md) ([English](paper-toulmin-applying.md)) — CC BY 4.0 (`NOTICE` 참조)
 
 ## 사용 사례
 
@@ -432,4 +311,4 @@ toulmin evaluate    # 예시 실행
 
 ## 라이선스
 
-MIT
+MIT. 논문은 CC BY 4.0이다 — `NOTICE` 참조.

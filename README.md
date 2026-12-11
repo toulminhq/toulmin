@@ -4,12 +4,27 @@
   <img src="images/toulmin.webp" alt="toulmin" width="100%">
 </p>
 
-[![version](https://img.shields.io/badge/version-0.13.2-blue)](https://github.com/park-jun-woo/toulmin/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 **Stop nesting if-else. Declare rules, declare relationships.**
 
-A rule engine for TypeScript, Python, Go, and C. Rules are functions. Exceptions are graph edges. No DSL. No sidecar. No new language.
+A rule engine for TypeScript, Python, Go, and C (Rust in progress). Rules are functions. Exceptions are graph edges. No DSL. No sidecar. No new language.
+
+This repository is the index of toulmin: the concepts shared by every port, the papers, and links to the language repositories. Each port lives in its own repository with its own README for installation, usage and API details.
+
+## Repositories
+
+| Language | Repository | Package | Install |
+|---|---|---|---|
+| Go | [toulmingo](https://github.com/toulminhq/toulmingo) | `github.com/toulminhq/toulmingo/pkg/toulmin` | `go get github.com/toulminhq/toulmingo/pkg/toulmin` |
+| TypeScript | [toulmints](https://github.com/toulminhq/toulmints) | npm `rulecat` | `npm install rulecat` |
+| Python | [toulminpy](https://github.com/toulminhq/toulminpy) | PyPI `rulecat` (planned) | `pip install rulecat` |
+| C | [toulminc](https://github.com/toulminhq/toulminc) | `rulecat` (C11 static library) | vendor the repository and `make build`, or `make install` (see its README) |
+| Rust | [toulminrust](https://github.com/toulminhq/toulminrust) | crate `rulecat` | `cargo add rulecat --git https://github.com/toulminhq/toulminrust` |
+
+The Go port is the reference implementation. Its manual for AI agents is [toulmingo `MANUAL.md`](https://github.com/toulminhq/toulmingo/blob/main/MANUAL.md).
+
+## Example
 
 ### TypeScript
 
@@ -165,16 +180,9 @@ if user != nil {
 
 toulmin: **2 lines per requirement, structure never changes.** if-else: **restructure everything, every time.**
 
-## Install
-
-```bash
-npm install rulecat          # TypeScript
-pip install rulecat          # Python (planned)
-go get github.com/park-jun-woo/toulmin/go/pkg/toulmin  # Go
-make -C c build              # C — vendor the c/ dir, or `make -C c install` (see c/README.md)
-```
-
 ## Core Concepts
+
+The concepts below are shared by every port. Examples use Go names; see each repository's README for that language's API.
 
 ### Rules are functions
 
@@ -317,131 +325,25 @@ Orthogonal to the continuous verdict, each rule carries a crisp reporting `Level
 overdrawn := g.Counter(isOverdrawn).Level(toulmin.Fail)
 ```
 
-### Evaluation Options
-
-```go
-ctx := toulmin.NewContext()
-ctx.Set("req", req)
-results, _ := g.Evaluate(ctx)                                                         // default (matrix)
-results, _ = g.Evaluate(ctx, toulmin.EvalOption{Trace: true})                          // with trace
-results, _ = g.Evaluate(ctx, toulmin.EvalOption{Duration: true})                       // with duration (trace auto-enabled)
-```
-
-`EvalOption` controls evaluation behavior: `Method` (Matrix/Recursive (planned)), `Trace` (collect TraceEntry), `Duration` (measure per-rule execution time).
-
-### Tensor evaluation (Python, optional)
-
-`evaluate_tensor` computes the same verdicts for a whole graph at once with PyTorch (`pip install rulecat[torch]`; `import rulecat` does not need torch). Nodes are in topological order; `f_counter[..., i, j]` and `f_except[..., i, j]` hold the force of attacker `j < i` on target `i` (anything on or above the diagonal is an error). Leading batch dimensions broadcast, and the result is differentiable.
-
-```python
-from rulecat import evaluate_tensor
-verdict, applicability = evaluate_tensor(v, q, f_counter, f_except)  # v [..., N], q [N], f_* [..., N, N]
-```
-
-Each attacker contributes its final verdict, as in `Graph.evaluate` (exact, no approximation). `by_level=True` evaluates independent nodes together with the same values. Strict, `supersedes`, trace and `run` are not covered.
-
-### Spec
-
-Spec values must implement the `Spec` interface:
-
-```go
-type Spec interface {
-    SpecName() string
-    Validate() error
-}
-```
-
-Same function + different spec = different rule. Reuse without closure factories:
-
-```go
-g := toulmin.NewGraph("access")
-admin  := g.Rule(isInRole).With(&RoleSpec{Role: "admin"})
-editor := g.Rule(isInRole).With(&RoleSpec{Role: "editor"}).Qualifier(0.8)
-```
-
-`nil` specs means the rule needs no judgment criteria. Func fields in Spec structs are forbidden — `Validate()` rejects them.
-
-## Trace
-
-`EvalOption{Trace: true}` tracks each rule's judgment basis:
-
-```go
-ctx := toulmin.NewContext()
-results, _ := g.Evaluate(ctx, toulmin.EvalOption{Trace: true})
-for _, t := range results[0].Trace {
-    fmt.Printf("%s role=%s activated=%v level=%v excluded=%v evidence=%v\n",
-        t.Name, t.Role, t.Activated, t.Level, t.Excluded, t.Evidence)
-}
-```
-
-`Excluded` marks a node crisply superseded out of the tally; `Level` is its crisp reporting level (above). `Evidence` is the rule function's second return value — return a `Fact{Where, Expected, Actual}` for a located, quantified violation and recover it downstream via `t.Evidence.(toulmin.Fact)`.
-
-Moderation logs, audit trails, debugging — built into the engine, no extra logging.
-
 ## Run
 
 `Evaluate` judges and returns — pure and idempotent. `Run` judges first, **then acts**: it
 does a full pass, then fires one handler per **Active** node. A node is Active when its rule
 applied **and** prevailed (`activated && verdict > 0`) — that is the only event. To inspect
-any other node's outcome, read the returned `trace`: `verdict > 0` prevailed, `verdict <= 0`
+any other node's outcome, read the returned trace: `verdict > 0` prevailed, `verdict <= 0`
 defeated, `activated == false` did not apply.
 
-```go
-g.Rule(isAuthenticated).
-    RunOn(func(self toulmin.TraceEntry, t toulmin.Trace) error {
-        return audit(self)                  // self = this handler's own node (ran and prevailed)
-    })
-
-results, trace, err := g.Run(ctx)  // []EvalResult, Trace, error
-```
-
-Handlers fire in registration order; the first handler error stops `Run`. The handler gets its
-own node's entry as `self` plus a read-only `Trace` `t` — the same value `Run` returns — with
-exactly three methods: `t.All()` (every node's `TraceEntry`, registration order), `t.Get(name)`
-(one node by short name), and `t.Ctx()` (this Run's context). `self` is the first argument,
-handed in by the engine, so a handler never has to look up its own row by name (which was
-fragile when an entry's name carried a dynamic suffix). Each `TraceEntry` exposes **Claim** (`Name`), **Ground** (`Ground` = the `ctx`
-as-is), **Backing** (`Specs`), and **Verdict** — enough to audit, explain, or apply gradient
-thresholds without any separate view. There is no direct attacker lookup; reason from
-`t.All()[i].Verdict`. `ctx` is mutable (side effects propagate); the trace is the judgment
-record. If you serialise the trace as JSON, keep `ctx` to serialisable values (`Ground = ctx`).
-
-### Execution composition
-
-`rule.Run(g)` declares that when a node is **Active**, its sub-graph `g` is Run with the same
-ctx — a graph of graphs. Judgment composes *upward* through `Attacks` (verdict flows up);
-execution composes *downward* through `Run` (the sub-graph's verdict stays isolated, only
-errors propagate). Execution composition must be a DAG — cycles are rejected up front, depth
+**Execution composition.** A rule can declare that when its node is **Active**, a sub-graph is
+Run with the same ctx — a graph of graphs. Judgment composes *upward* through `Attacks` (verdict
+flows up); execution composes *downward* through `Run` (the sub-graph's verdict stays isolated,
+only errors propagate). Execution composition must be a DAG — cycles are rejected up front, depth
 is capped at 64.
 
-```go
-order := g.Rule(orderPlaced)
-order.RunOn(logOrder).Run(notifyGraph)   // Active order → Run the notify graph
-```
-
-The `RunOn` handler + `Run(g)` execution composition is available across the Go, TypeScript, Python, and C ports.
-
-## Framework Packages
-
-Domain-specific frameworks built on the core. Pre-built rule functions and wrappers.
-
-| Package | Domain | Key API |
-|---|---|---|
-| `pkg/toulmin` | Core engine | `Graph`, `EvalOption` |
-| `tanglstd/policy` | Access control (auth, IP, rate limit) | `Guard` (net/http middleware) |
-| `tanglstd/state` | State transitions (FSM) | `Machine.Can`, `Mermaid()` |
-| `tanglstd/approve` | Multi-step approval workflow | `Flow.Evaluate` |
-| `tanglstd/price` | Price judgment (coupons, membership) | `Pricer.Evaluate` |
-| `tanglstd/feature` | Feature flags (rollout, toggle) | `Flags.IsEnabled` |
-| `tanglstd/moderate` | Content moderation (hate speech, spam) | `Moderator.Review` |
-
-The framework packages and the TANGL runtime packages (auth, cache, response, queue, …) live in their own repository, [github.com/park-jun-woo/tanglstd](https://github.com/park-jun-woo/tanglstd), imported as `github.com/park-jun-woo/tanglstd/<package>`. This repository keeps only the core `pkg/toulmin`.
-
-You can use the core without any framework. Writing your own rule functions — like the killer example above — is the most flexible approach.
+The `RunOn` handler + `Run(g)` execution composition is available across the Go, TypeScript, Python, and C ports. Handler signatures, the trace API, evaluation options, specs, test helpers and framework packages are documented in each language repository (see [Repositories](#repositories)).
 
 ## TANGEUL
 
-TANGEUL, the markdown policy language that compiles onto this engine (parser, validator, codegen, effect analysis, saga runtime and the `tangl` CLI), lives in its own repository: [github.com/park-jun-woo/tangl](https://github.com/park-jun-woo/tangl).
+TANGEUL, the markdown policy language that compiles onto this engine (parser, validator, codegen, effect analysis, saga runtime and the `tango` CLI), lives in its own repository: [github.com/toulminhq/tango](https://github.com/toulminhq/tango).
 
 ## Why toulmin
 
@@ -472,34 +374,9 @@ TANGEUL, the markdown policy language that compiles onto this engine (parser, va
 | strict/defeasible/defeater | Nute (1994) |
 | h-Categoriser | Amgoud & Ben-Naim (2013, 2017) |
 
-## Testing
+## Papers
 
-`RunCases` runs table-driven policy tests with zero boilerplate:
-
-```go
-func TestAccessPolicy(t *testing.T) {
-    g := buildAccessGraph()
-    toulmin.RunCases(t, g, []toulmin.TestCase{
-        {Name: "admin allowed",    Context: &Ctx{Role: "admin"},  Expect: toulmin.VerdictAbove(0)},
-        {Name: "blocked IP",       Context: &Ctx{IP: "blocked"},  Expect: toulmin.VerdictAtMost(0)},
-        {Name: "unauthenticated",  Context: &Ctx{User: nil},      Expect: toulmin.NoResult},
-        {Name: "partial override", Context: &Ctx{Role: "editor"}, Expect: toulmin.VerdictBetween(0, 0.5)},
-    })
-}
-```
-
-| Expectation | Condition |
-|---|---|
-| `VerdictAbove(v)` | verdict > v |
-| `VerdictAtMost(v)` | verdict <= v |
-| `VerdictBetween(lo, hi)` | lo < verdict <= hi |
-| `NoResult` | no active warrants |
-
-## CLI
-
-```bash
-toulmin evaluate    # run example
-```
+- [Claim, Not Fact: Applying Toulmin's Argumentation Model to Software Rule Engines](paper-toulmin-applying.md) ([한국어](paper-toulmin-applying.ko.md)) — CC BY 4.0 (see `NOTICE`)
 
 ## Used By
 
@@ -507,4 +384,4 @@ toulmin evaluate    # run example
 
 ## License
 
-MIT
+MIT. The papers are CC BY 4.0 — see `NOTICE`.

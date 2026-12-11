@@ -451,17 +451,17 @@ type TraceEntry struct {
 
 ### 5.6 선언 표면: TANGEUL
 
-코어 엔진은 별도의 DSL을 요구하지 않는다. 규칙은 각 언어의 함수다. 그 위에 선택적으로, 비개발자가 읽고 감사할 수 있는 마크다운 정책 언어 TANGEUL(Toulmin Amgoud Nute Graph - General Encoding Unified Language)이 있다(Go 포트 `go/pkg/tangl`, `go/pkg/tangeul`, CLI `tangl`). TANGEUL 문서는 별도 런타임 없이 `toulmin.Graph`로 컴파일된다.
+코어 엔진은 별도의 DSL을 요구하지 않는다. 규칙은 각 언어의 함수다. 그 위에 선택적으로, 비개발자가 읽고 감사할 수 있는 마크다운 정책 언어 TANGEUL(Toulmin Amgoud Nute Graph - General Encoding Unified Language)이 있다(Go 포트 `go/pkg/tango`, `go/pkg/tangeul`, CLI `tango`). TANGEUL 문서는 별도 런타임 없이 `toulmin.Graph`로 컴파일된다.
 
-- **규칙과 사안의 분리.** `tangl:Rules` 절이 판정의 구현(조건식 규칙, 또는 호스트 함수를 쓰는 `uses` 규칙)과 판정 입력(`with` spec, `grounded on` 근거)을 가진다. `tangl:Cases` 절은 같은 이름을 인용해 역할(일반·반박·예외), qualifier, 보고 등급만 붙인다.
+- **규칙과 사안의 분리.** `tango:Rules` 절이 판정의 구현(조건식 규칙, 또는 호스트 함수를 쓰는 `uses` 규칙)과 판정 입력(`with` spec, `grounded on` 근거)을 가진다. `tango:Cases` 절은 같은 이름을 인용해 역할(일반·반박·예외), qualifier, 보고 등급만 붙인다.
 - **정의.** 문자열 목록 정의(`` `domains` means ["a.com", "b.com"] ``)는 정확 일치 소속 검사를 하는 내장 spec이 되고, 파일 정의(`` `domains` reads `JSON list` from "./domains.json" ``)는 평가나 코드 생성 전에 한 번만 읽어 고정한다.
 - **공격과 세기.** `` don't `X` when `Y` ``는 세기 1의 공격, `` `Y` attacks `X` with force 0.5 ``는 `Y.Attacks(X, 0.5)`로 컴파일된다. 세기는 [0, 1], 소수 넷째 자리까지다. 같은 공격 문장이라도 공격자가 예외 규칙이면 게이트로, 그 밖이면 분모 항으로 계산된다(§4.4).
 - **배제.** `` `X` supersedes `Y` ``는 배제 간선이고, `` supersede in order: `A` > `B` > `C` ``는 앞→뒤의 모든 쌍(A→B, A→C, B→C)으로 펼쳐진다.
-- **원본은 `.geul`.** `tangl encode`는 저작한 `.md` 표면을 로케일에 독립인 `.geul` 파일, 곧 TOULMIN 코덱을 따르는 GEUL 문서 하나[21]로 흡수한다. 이 파일은 AST와 저작한 원문 바이트를 함께 담으며, 공격 세기는 ATTACKS 레코드의 `F_FORCE` 슬롯에 실린다. 검사·효과 분석·코드 생성은 이 스트림 위에서 돌고, `tangl decode`는 원문을 바이트 그대로 되살리거나(모드 1) AST에서 영어·한국어 표면을 다시 만든다(모드 2). 영어와 한국어 표면은 같은 AST로 파싱된다.
+- **원본은 `.geul`.** `tango encode`는 저작한 `.md` 표면을 로케일에 독립인 `.geul` 파일, 곧 TOULMIN 코덱을 따르는 GEUL 문서 하나[21]로 흡수한다. 이 파일은 AST와 저작한 원문 바이트를 함께 담으며, 공격 세기는 ATTACKS 레코드의 `F_FORCE` 슬롯에 실린다. 검사·효과 분석·코드 생성은 이 스트림 위에서 돌고, `tango decode`는 원문을 바이트 그대로 되살리거나(모드 1) AST에서 영어·한국어 표면을 다시 만든다(모드 2). 영어와 한국어 표면은 같은 AST로 파싱된다.
 
 TANGEUL의 조건식 규칙과 사안 합성(`checking`)은 참·거짓만 낸다(+1/−1). 등급 판정은 `(float64, any)` 호스트 함수를 `uses`로 쓸 때만 나오며, 참조 평가기는 그 판정값을 그대로 넘긴다. 다른 문서의 사안을 참조하는 `checking`은 파서와 코드 생성기는 받지만 `.geul`에는 아직 실을 수 없다.
 
-> 주(저장소 변경): 이 절이 가리키는 TANGEUL Go 구현(`go/pkg/tangl`, `go/pkg/tangeul`, `tangl` CLI)은 이후 별도 저장소 https://github.com/park-jun-woo/tangl로 옮겨졌다. 위 서술은 그대로 둔다.
+> 주(저장소 변경): 이 절이 가리키는 TANGEUL Go 구현(`go/pkg/tango`, `go/pkg/tangeul`, `tango` CLI)은 이후 별도 저장소 https://github.com/toulminhq/tango로 옮겨졌다. 위 서술은 그대로 둔다.
 
 ---
 

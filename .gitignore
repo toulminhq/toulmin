@@ -1,39 +1,16 @@
-/toulmin
 CLAUDE.md
 .clari/
 .claude/
 files/
 bugs/
 plans/
-ts/node_modules/
-ts/dist/
-py/venv/
-py/*.egg-info/
-py/__pycache__/
-py/src/*.egg-info/
-**/__pycache__/
-c/build/
-c/*.a
-c/*.o
-c/src/*.o
-c/rulecat.pc
 
 # 로컬 도구/환경 상태 (커밋 안 함)
-**/.tsma/
 .whyso/
-py/.venv/
-py/.coverage
-ts/coverage/
 AGENTS.md
 gde/
 
-# TSMA 산출물·비밀 (보안 점검 2026-10-27)
-tsma-results.jsonl
-session.json
+# 비밀 (보안 점검 2026-10-27)
 .env*
 *.key
 *.pem
-
-# 로컬 Go 워크스페이스(상위 draft/go.work를 쓴다)
-go.work
-go.work.sum
