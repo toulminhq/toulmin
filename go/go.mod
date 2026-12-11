@@ -1,4 +1,4 @@
-module github.com/park-jun-woo/toulmin/go
+module github.com/toulminhq/toulmingo
 
 go 1.27.4
 

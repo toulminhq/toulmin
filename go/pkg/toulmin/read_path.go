@@ -4,7 +4,7 @@ package toulmin
 
 // readPath reads path[0] from ctx and, for a second step, walks into it: a
 // map[string]any by key, a struct (or pointer to one) by exported field —
-// exact name first, then case-insensitive (same as the tangl rule-side walk).
+// exact name first, then case-insensitive (same as the tango rule-side walk).
 func readPath(ctx Context, path []string) (any, bool) {
 	v, ok := ctx.Get(path[0])
 	if !ok || len(path) == 1 {
