@@ -1,8 +1,8 @@
 # toulmin (C 포트)
 
 Toulmin 논증 모델 기반 규칙 엔진의 C11 포트. **규칙은 함수, 예외는 그래프 간선이다.**
-Go 코어([toulmingo](https://github.com/toulminhq/toulmingo)의 `pkg/toulmin`), TypeScript([toulmints](https://github.com/toulminhq/toulmints)), Python([toulminpy](https://github.com/toulminhq/toulminpy)) 포트와 동작을 일치시킨다.
-모든 포트가 공유하는 개념과 다른 언어 저장소 목록은 [toulmin 색인 저장소](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다.
+Go 코어([go/](https://github.com/toulminhq/toulmin/tree/main/go)의 `pkg/toulmin`), TypeScript([ts/](https://github.com/toulminhq/toulmin/tree/main/ts)), Python([py/](https://github.com/toulminhq/toulmin/tree/main/py)) 포트와 동작을 일치시킨다.
+모든 포트가 공유하는 개념과 다른 언어 포트 목록은 [toulmin 저장소 README](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다.
 
 verdict는 h-Categoriser로 계산하는 연속값 `[-1, +1]`이다:
 
@@ -40,7 +40,7 @@ make clean
 정적 라이브러리를 직접 링크:
 
 ```bash
-cc app.c -Itoulminc/include toulminc/libtoulmin.a -lm -o app   # 이 저장소를 toulminc/에 둔 경우
+cc app.c -Itoulmin/c/include toulmin/c/libtoulmin.a -lm -o app   # 이 저장소를 toulmin/에 둔 경우
 ```
 
 `h-Categoriser`가 `<math.h>`를 쓰므로 `-lm`이 필요하다(설치된 `toulmin.pc`의 `Libs`에도 들어 있다).
@@ -49,7 +49,7 @@ cc app.c -Itoulminc/include toulminc/libtoulmin.a -lm -o app   # 이 저장소�
 
 C 생태계에는 npm/PyPI 같은 단일 레지스트리가 없으므로 세 가지를 지원한다:
 
-1. **소스 vendoring (권장)** — 이 저장소를 그대로 복사한다. 의존성이 0이라 별도 설정 없이
+1. **소스 vendoring (권장)** — 이 `c/` 폴더를 그대로 복사한다. 의존성이 0이라 별도 설정 없이
    `make build` 한 번이면 빌드된다. `src/*.c`를 자신의 빌드에 직접 넣어도 된다.
 2. **`make install`** — 정적 라이브러리 + 헤더 + pkg-config 파일 설치.
 

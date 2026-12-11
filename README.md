@@ -8,21 +8,21 @@
 
 **Stop nesting if-else. Declare rules, declare relationships.**
 
-A rule engine for TypeScript, Python, Go, and C (Rust in progress). Rules are functions. Exceptions are graph edges. No DSL. No sidecar. No new language.
+A rule engine for TypeScript, Python, Go, C, and Rust. Rules are functions. Exceptions are graph edges. No DSL. No sidecar. No new language.
 
-This repository is the index of toulmin: the concepts shared by every port, the papers, and links to the language repositories. Each port lives in its own repository with its own README for installation, usage and API details.
+This repository holds every toulmin port in one place, one folder per language (`go/`, `ts/`, `py/`, `c/`, `rust/`), together with the concepts they share and the papers. Each folder has its own README for installation, usage and API details.
 
-## Repositories
+## Ports
 
-| Language | Repository | Package | Install |
+| Language | Folder | Package | Install |
 |---|---|---|---|
-| Go | [toulmingo](https://github.com/toulminhq/toulmingo) | `github.com/toulminhq/toulmingo/pkg/toulmin` | `go get github.com/toulminhq/toulmingo/pkg/toulmin` |
-| TypeScript | [toulmints](https://github.com/toulminhq/toulmints) | npm `toulmin` | `npm install toulmin` |
-| Python | [toulminpy](https://github.com/toulminhq/toulminpy) | PyPI `toulmin` (planned) | `pip install toulmin` |
-| C | [toulminc](https://github.com/toulminhq/toulminc) | `toulmin` (C11 static library) | vendor the repository and `make build`, or `make install` (see its README) |
-| Rust | [toulminrust](https://github.com/toulminhq/toulminrust) | crate `toulmin` | `cargo add toulmin --git https://github.com/toulminhq/toulminrust` |
+| Go | [go/](https://github.com/toulminhq/toulmin/tree/main/go) | `github.com/toulminhq/toulmin/go/pkg/toulmin` | `go get github.com/toulminhq/toulmin/go/pkg/toulmin` |
+| TypeScript | [ts/](https://github.com/toulminhq/toulmin/tree/main/ts) | npm `toulmin` | `npm install toulmin` |
+| Python | [py/](https://github.com/toulminhq/toulmin/tree/main/py) | PyPI `toulmin` (planned) | `pip install toulmin` |
+| C | [c/](https://github.com/toulminhq/toulmin/tree/main/c) | `toulmin` (C11 static library) | vendor the `c/` folder and `make build`, or `make install` (see its README) |
+| Rust | [rust/](https://github.com/toulminhq/toulmin/tree/main/rust) | crate `toulmin` | `cargo add toulmin --git https://github.com/toulminhq/toulmin` |
 
-The Go port is the reference implementation. Its manual for AI agents is [toulmingo `MANUAL.md`](https://github.com/toulminhq/toulmingo/blob/main/MANUAL.md).
+The Go port is the reference implementation. Its manual for AI agents is [`go/MANUAL.md`](https://github.com/toulminhq/toulmin/blob/main/go/MANUAL.md).
 
 ## Example
 
@@ -182,7 +182,7 @@ toulmin: **2 lines per requirement, structure never changes.** if-else: **restru
 
 ## Core Concepts
 
-The concepts below are shared by every port. Examples use Go names; see each repository's README for that language's API.
+The concepts below are shared by every port. Examples use Go names; see each folder's README for that language's API.
 
 ### Rules are functions
 
@@ -339,7 +339,7 @@ flows up); execution composes *downward* through `Run` (the sub-graph's verdict 
 only errors propagate). Execution composition must be a DAG — cycles are rejected up front, depth
 is capped at 64.
 
-The `RunOn` handler + `Run(g)` execution composition is available across the Go, TypeScript, Python, and C ports. Handler signatures, the trace API, evaluation options, specs, test helpers and framework packages are documented in each language repository (see [Repositories](#repositories)).
+The `RunOn` handler + `Run(g)` execution composition is available across the Go, TypeScript, Python, and C ports. Handler signatures, the trace API, evaluation options, specs, test helpers and framework packages are documented in each language folder (see [Ports](#ports)).
 
 ## TANGEUL
 

@@ -4,7 +4,7 @@ version = "0.10.0"
 edition = "2021"
 description = "Toulmin argumentation-based rule engine for Rust"
 license = "MIT"
-repository = "https://github.com/toulminhq/toulminrust"
+repository = "https://github.com/toulminhq/toulmin"
 readme = "README.md"
 
 [dependencies]

@@ -1,4 +1,4 @@
-//! Port of toulminpy/tests/test_run.py.
+//! Port of py/tests/test_run.py.
 
 use std::any::Any;
 use std::cell::RefCell;

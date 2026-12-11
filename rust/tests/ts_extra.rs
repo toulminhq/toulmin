@@ -1,4 +1,4 @@
-//! TypeScript 포트(toulmints/src/__tests__/*.test.ts, toulmints/tests/*.test.ts)의 시험 중
+//! TypeScript 포트(ts/src/__tests__/*.test.ts, ts/tests/*.test.ts)의 시험 중
 //! Python 시험이 다루지 않는 경우를 옮긴 것. 허용 오차는 원본을 따른다:
 //! `close`(1e-12), `toBeCloseTo(x, 5)`(|차| < 5e-6).
 
@@ -99,7 +99,7 @@ impl Spec for TagSpec {
 // src/__tests__/graph.test.ts, tests/run.test.ts — Run 핸들러
 // ---------------------------------------------------------------------------
 
-// toulmints/src/__tests__/graph.test.ts "external blocked IP: only block fires (Active); auth
+// ts/src/__tests__/graph.test.ts "external blocked IP: only block fires (Active); auth
 // Defeated, exempt Inactive" (+ tests/run.test.ts 같은 이름): 역할과 trace 길이까지 본다.
 #[test]
 fn run_external_blocked_ip() {
@@ -117,7 +117,7 @@ fn run_external_blocked_ip() {
     assert_eq!(all.len(), 3);
 }
 
-// toulmints/tests/run.test.ts "internal network → exempt + auth fire (Active); block Defeated
+// ts/tests/run.test.ts "internal network → exempt + auth fire (Active); block Defeated
 // does not" (+ "roles are carried", "run().trace is queryable post-hoc", graph.test.ts 같은
 // 시나리오): except가 block을 정확히 -1로 게이트하고 auth는 정확히 1.
 #[test]
@@ -138,7 +138,7 @@ fn run_internal_network() {
     assert_eq!(by_prefix(all, "exempt_internal_ip").role, "except");
 }
 
-// toulmints/tests/run.test.ts "run forces trace/duration off (Active nodes fire once)"
+// ts/tests/run.test.ts "run forces trace/duration off (Active nodes fire once)"
 // (+ graph.test.ts "forces trace/duration off").
 #[test]
 fn run_forces_trace_off() {
@@ -154,7 +154,7 @@ fn run_forces_trace_off() {
     assert_eq!(names, vec!["authenticate", "exempt_internal_ip"]);
 }
 
-// toulmints/tests/run.test.ts "run results match evaluate results".
+// ts/tests/run.test.ts "run results match evaluate results".
 #[test]
 fn run_results_match_evaluate() {
     let (g, _) = build_access_control();
@@ -175,7 +175,7 @@ fn run_results_match_evaluate() {
     assert_eq!(rr, ev);
 }
 
-// toulmints/src/__tests__/graph.test.ts "propagates a cycle error from evaluation".
+// ts/src/__tests__/graph.test.ts "propagates a cycle error from evaluation".
 #[test]
 fn run_propagates_cycle_error() {
     let g = Graph::new("cycle");
@@ -192,7 +192,7 @@ fn run_propagates_cycle_error() {
     assert!(err.to_string().contains("cycle"));
 }
 
-// toulmints/src/__tests__/graph.test.ts "handler sees the full trace, in registration order".
+// ts/src/__tests__/graph.test.ts "handler sees the full trace, in registration order".
 #[test]
 fn handler_sees_full_trace() {
     let seen = Rc::new(RefCell::new(Vec::<Vec<String>>::new()));
@@ -222,7 +222,7 @@ fn handler_sees_full_trace() {
     assert_eq!(seen[0].len(), 2);
 }
 
-// toulmints/src/__tests__/detect-run-cycle.test.ts "acyclic chain returns null": 하위 그래프가
+// ts/src/__tests__/detect-run-cycle.test.ts "acyclic chain returns null": 하위 그래프가
 // 없는 규칙과 있는 규칙(비활성)이 섞여도 run은 성공한다. 원본은 detectRunCycle을 직접
 // 부르지만 내부 함수라 공개 run()으로 확인한다.
 #[test]
@@ -239,7 +239,7 @@ fn run_acyclic_chain_ok() {
     assert_eq!(root.run(&new_ctx(), None).unwrap().results.len(), 1);
 }
 
-// toulmints/src/__tests__/detect-run-cycle.test.ts "direct self-cycle A→A returns an Error":
+// ts/src/__tests__/detect-run-cycle.test.ts "direct self-cycle A→A returns an Error":
 // 공개 run()으로 확인한다.
 #[test]
 fn run_self_cycle() {
@@ -256,7 +256,7 @@ fn run_self_cycle() {
     );
 }
 
-// toulmints/src/__tests__/graph.test.ts "gradient branch via self.verdict":
+// ts/src/__tests__/graph.test.ts "gradient branch via self.verdict":
 // q 0.75, 공격 없음 → verdict 0.5 → strong.
 #[test]
 fn gradient_branch_strong() {
@@ -275,7 +275,7 @@ fn gradient_branch_strong() {
     assert_eq!(*branch.borrow(), "strong");
 }
 
-// toulmints/src/__tests__/graph.test.ts "gradient branch — below threshold reads weak verdict":
+// ts/src/__tests__/graph.test.ts "gradient branch — below threshold reads weak verdict":
 // q 0.6 → verdict 0.2 (< 0.5).
 #[test]
 fn gradient_branch_weak() {
@@ -294,7 +294,7 @@ fn gradient_branch_weak() {
     assert!(captured.get() < 0.5);
 }
 
-// toulmints/src/__tests__/graph.test.ts "trace verdict matches the evaluation result; ground is
+// ts/src/__tests__/graph.test.ts "trace verdict matches the evaluation result; ground is
 // the ctx as-is": 비활성 노드의 verdict는 0, 모든 엔트리의 ground와 trace.ctx()는 같은 ctx.
 #[test]
 fn trace_verdict_matches_result_ground_is_ctx() {
@@ -318,7 +318,7 @@ fn trace_verdict_matches_result_ground_is_ctx() {
     assert!(Rc::ptr_eq(rr.trace.ctx(), &ctx));
 }
 
-// toulmints/tests/run.test.ts "full pass — unreached nodes still appear in the trace as inactive".
+// ts/tests/run.test.ts "full pass — unreached nodes still appear in the trace as inactive".
 #[test]
 fn full_pass_unreached_inactive() {
     fn inactive_w(_: &dyn Context, _: &[Rc<dyn Spec>]) -> Out<bool> {
@@ -337,7 +337,7 @@ fn full_pass_unreached_inactive() {
     assert!(!by_prefix(rr.trace.all(), "unreached_c").activated);
 }
 
-// toulmints/tests/run.test.ts "handler throw stops & propagates with node + runOn context":
+// ts/tests/run.test.ts "handler throw stops & propagates with node + runOn context":
 // 메시지에 노드 이름·run_on·원인이 들어간다(Rust 메시지는 "run_on").
 #[test]
 fn handler_error_names_node() {
@@ -355,7 +355,7 @@ fn handler_error_names_node() {
     assert!(msg.contains("boom"), "{msg}");
 }
 
-// toulmints/tests/run.test.ts "trace order = registration order".
+// ts/tests/run.test.ts "trace order = registration order".
 #[test]
 fn trace_order_is_registration_order() {
     fn rule_a(_: &dyn Context, _: &[Rc<dyn Spec>]) -> Out<bool> {
@@ -376,7 +376,7 @@ fn trace_order_is_registration_order() {
     assert_eq!(order, vec!["rule_a", "rule_b", "rule_c"]);
 }
 
-// toulmints/tests/run.test.ts "handler sees all nodes via the trace argument, in registration
+// ts/tests/run.test.ts "handler sees all nodes via the trace argument, in registration
 // order": 발화 2회(exempt, auth), 매번 세 노드를 등록 순서로 본다.
 #[test]
 fn handler_sees_all_nodes_in_order() {
@@ -406,7 +406,7 @@ fn handler_sees_all_nodes_in_order() {
     }
 }
 
-// toulmints/tests/run.test.ts "trace verdict is the full-pass snapshot — visible to every handler".
+// ts/tests/run.test.ts "trace verdict is the full-pass snapshot — visible to every handler".
 #[test]
 fn trace_verdict_is_full_pass_snapshot() {
     fn rule_a(_: &dyn Context, _: &[Rc<dyn Spec>]) -> Out<bool> {
@@ -445,7 +445,7 @@ fn trace_verdict_is_full_pass_snapshot() {
     assert_eq!(seen[0], a_verdict);
 }
 
-// toulmints/tests/run.test.ts "self carries the firing node's continuous verdict (gradient
+// ts/tests/run.test.ts "self carries the firing node's continuous verdict (gradient
 // branch)": block verdict 1 ≥ 0.5, auth verdict 0 ≤ 0 → hardBlock.
 #[test]
 fn self_verdict_hard_block() {
@@ -480,7 +480,7 @@ fn self_verdict_hard_block() {
 // Run 합성
 // ---------------------------------------------------------------------------
 
-// toulmints/src/__tests__/graph.test.ts "throws when run composition depth exceeds the backstop"
+// ts/src/__tests__/graph.test.ts "throws when run composition depth exceeds the backstop"
 // (+ tests/run-compose.test.ts "depth guard"): 70개 그래프 사슬. 원본은 runGraph를 직접
 // 대입하지만 여기서는 공개 API `Rule::run`으로 잇는다.
 #[test]
@@ -499,7 +499,7 @@ fn run_depth_guard_chain_70() {
     assert!(err.to_string().contains("run depth exceeded"));
 }
 
-// toulmints/tests/run-compose.test.ts "ctx flows down: sub rule reads value set by parent handler".
+// ts/tests/run-compose.test.ts "ctx flows down: sub rule reads value set by parent handler".
 #[test]
 fn ctx_flows_down_token() {
     let seen = Rc::new(RefCell::new(None::<String>));
@@ -533,7 +533,7 @@ fn ctx_flows_down_token() {
     assert_eq!(seen.borrow().as_deref(), Some("from-parent"));
 }
 
-// toulmints/tests/run-compose.test.ts "verdict isolation: sub verdicts do not affect parent
+// ts/tests/run-compose.test.ts "verdict isolation: sub verdicts do not affect parent
 // results": 하위 그래프의 warrant가 패배해도 부모 결과는 1 (toBeCloseTo(1, 5)).
 #[test]
 fn verdict_isolation_defeated_sub() {
@@ -564,7 +564,7 @@ fn verdict_isolation_defeated_sub() {
     assert!((rr.results[0].verdict - 1.0).abs() < 5e-6);
 }
 
-// toulmints/tests/run-compose.test.ts "diamond DAG is legal: shared sub-graph Run via two paths":
+// ts/tests/run-compose.test.ts "diamond DAG is legal: shared sub-graph Run via two paths":
 // top → left·right → bottom, bottom 핸들러 2회.
 #[test]
 fn diamond_three_level_runs_bottom_twice() {
@@ -602,7 +602,7 @@ fn diamond_three_level_runs_bottom_twice() {
 // verdict 의미론 (src/__tests__/graph.test.ts)
 // ---------------------------------------------------------------------------
 
-// toulmints/src/__tests__/graph.test.ts "false maps to -1 (not applicable): no result,
+// ts/src/__tests__/graph.test.ts "false maps to -1 (not applicable): no result,
 // ruleVerdict -1": Run trace에 evidence는 그대로 남는다.
 #[test]
 fn false_maps_to_minus_one_keeps_evidence() {
@@ -618,7 +618,7 @@ fn false_maps_to_minus_one_keeps_evidence() {
     assert_eq!(ev, Some("ev"));
 }
 
-// toulmints/src/__tests__/graph.test.ts "half-force except leaves a partial defeat (counter
+// ts/src/__tests__/graph.test.ts "half-force except leaves a partial defeat (counter
 // verdict 0 → warrant 1/3)".
 #[test]
 fn half_force_except_on_counter() {
@@ -637,7 +637,7 @@ fn half_force_except_on_counter() {
     close(g.evaluate(&new_ctx(), None).unwrap()[0].verdict, 1.0 / 3.0);
 }
 
-// toulmints/src/__tests__/graph.test.ts "duration records a per-rule elapsed time alongside
+// ts/src/__tests__/graph.test.ts "duration records a per-rule elapsed time alongside
 // ruleVerdict".
 #[test]
 fn duration_with_rule_verdict() {
@@ -659,7 +659,7 @@ fn duration_with_rule_verdict() {
 // src/__tests__/rule.test.ts
 // ---------------------------------------------------------------------------
 
-// toulmints/src/__tests__/rule.test.ts "rejects more than one value, NaN, and values outside
+// ts/src/__tests__/rule.test.ts "rejects more than one value, NaN, and values outside
 // [0, 1]": 잘못된 force는 간선을 남기지 않고, 0과 1은 받아들인다. 원본은 defeats 목록을
 // 직접 보지만 여기서는 평가로 확인한다(F0 + F1 → S = 1 → verdict 0).
 #[test]
@@ -687,7 +687,7 @@ fn attacks_force_rejects_then_accepts_bounds() {
     assert_eq!(r[0].verdict, 0.0);
 }
 
-// toulmints/src/__tests__/rule.test.ts "accepts values in [0, 1] and returns the rule for
+// ts/src/__tests__/rule.test.ts "accepts values in [0, 1] and returns the rule for
 // chaining": qualifier 0과 1. 원본은 메타를 직접 보지만 여기서는 Run trace의 qualifier를 본다.
 #[test]
 fn qualifier_accepts_bounds() {
@@ -707,7 +707,7 @@ fn qualifier_accepts_bounds() {
     );
 }
 
-// toulmints/src/__tests__/rule.test.ts "rejects values below 0 and above 1": 거부된 뒤에도
+// ts/src/__tests__/rule.test.ts "rejects values below 0 and above 1": 거부된 뒤에도
 // 이전 qualifier 0.6이 남는다.
 #[test]
 fn qualifier_rejects_keeps_previous() {
@@ -734,7 +734,7 @@ fn qualifier_rejects_keeps_previous() {
 // src/__tests__/safe-call.test.ts
 // ---------------------------------------------------------------------------
 
-// toulmints/src/__tests__/safe-call.test.ts "passes ctx and specs to the rule function":
+// ts/src/__tests__/safe-call.test.ts "passes ctx and specs to the rule function":
 // 규칙 함수가 ctx 값(0.5)과 붙인 spec을 받는다.
 #[test]
 fn passes_ctx_and_specs_to_rule() {

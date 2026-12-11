@@ -1,4 +1,4 @@
-//! Port of toulminpy/tests/test_find_spec.py.
+//! Port of py/tests/test_find_spec.py.
 
 use std::any::Any;
 use std::rc::Rc;

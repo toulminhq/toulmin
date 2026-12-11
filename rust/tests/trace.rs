@@ -1,4 +1,4 @@
-//! Port of toulminpy/tests/test_trace.py.
+//! Port of py/tests/test_trace.py.
 
 use std::any::Any;
 use std::rc::Rc;

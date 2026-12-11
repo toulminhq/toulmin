@@ -1,4 +1,4 @@
-//! Port of toulminpy `src/toulmin/test_graph.py`.
+//! Port of py `src/toulmin/test_graph.py`.
 
 use std::any::Any;
 use std::cell::RefCell;

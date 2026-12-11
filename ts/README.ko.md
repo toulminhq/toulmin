@@ -1,8 +1,8 @@
-# toulmints
+# toulmin — TypeScript
 
 [toulmin](https://github.com/toulminhq/toulmin)(Toulmin 논증 모델 기반 규칙 엔진)의 TypeScript 포트다. npm에는 `toulmin`으로 배포한다. 규칙은 함수다. 예외는 그래프 엣지다.
 
-모든 포트가 공유하는 개념(defeats graph, verdict, 등급 규칙, 공격 강도, Run)은 [toulmin 색인 저장소](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다. 이 README는 TypeScript API를 다룬다.
+모든 포트가 공유하는 개념(defeats graph, verdict, 등급 규칙, 공격 강도, Run)은 [toulmin 저장소 README](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다. 이 README는 TypeScript API를 다룬다.
 
 ## 설치
 

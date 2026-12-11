@@ -1,4 +1,4 @@
-//! Port of toulminpy `src/toulmin/test_rule.py`, `test_attack_force.py`,
+//! Port of py `src/toulmin/test_rule.py`, `test_attack_force.py`,
 //! `test_to_verdict.py`, `test_detect_run_cycle.py`, `test_format_float.py`.
 //!
 //! `attack_force`, `to_verdict`, `format_float` and `detect_run_cycle` are private in

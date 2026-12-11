@@ -1,8 +1,8 @@
 # toulmin (Rust 포트)
 
 Toulmin 논증 모델 기반 규칙 엔진의 Rust 포트. **규칙은 함수, 예외는 그래프 간선이다.**
-Go 코어([toulmingo](https://github.com/toulminhq/toulmingo)의 `pkg/toulmin`), TypeScript([toulmints](https://github.com/toulminhq/toulmints)), Python([toulminpy](https://github.com/toulminhq/toulminpy)), C([toulminc](https://github.com/toulminhq/toulminc)) 포트와 동작을 일치시킨다.
-모든 포트가 공유하는 개념과 다른 언어 저장소 목록은 [toulmin 색인 저장소](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다.
+Go 코어([go/](https://github.com/toulminhq/toulmin/tree/main/go)의 `pkg/toulmin`), TypeScript([ts/](https://github.com/toulminhq/toulmin/tree/main/ts)), Python([py/](https://github.com/toulminhq/toulmin/tree/main/py)), C([c/](https://github.com/toulminhq/toulmin/tree/main/c)) 포트와 동작을 일치시킨다.
+모든 포트가 공유하는 개념과 다른 언어 포트 목록은 [toulmin 저장소 README](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다.
 
 verdict는 h-Categoriser로 계산하는 연속값 `[-1, +1]`이다:
 
@@ -36,7 +36,7 @@ crates.io에는 아직 올리지 않았다. git 의존성으로 쓴다:
 
 ```toml
 [dependencies]
-toulmin = { git = "https://github.com/toulminhq/toulminrust" }
+toulmin = { git = "https://github.com/toulminhq/toulmin" }
 ```
 
 ## Quick start — access control

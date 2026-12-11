@@ -1,4 +1,4 @@
-//! Port of toulminpy/tests/test_supersedes.py.
+//! Port of py/tests/test_supersedes.py.
 //!
 //! Supersede: the superseder excludes its target only while its applicability a_eff > 0.
 //! Exception gates count, counters do not.

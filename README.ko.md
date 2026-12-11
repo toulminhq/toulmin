@@ -8,21 +8,21 @@
 
 **if-else를 그만 중첩하라. 규칙을 선언하고, 관계를 선언하라.**
 
-TypeScript, Python, Go, C 룰 엔진(Rust 구현 중). 규칙은 함수다. 예외는 그래프 엣지다. DSL 없음. 사이드카 없음. 새 언어 없음.
+TypeScript, Python, Go, C, Rust 룰 엔진. 규칙은 함수다. 예외는 그래프 엣지다. DSL 없음. 사이드카 없음. 새 언어 없음.
 
-이 저장소는 toulmin의 색인이다: 모든 포트가 공유하는 개념, 논문, 언어별 저장소 링크를 담는다. 포트마다 자기 저장소가 있고 설치·사용법·API 세부는 그 저장소의 README에 있다.
+이 저장소는 toulmin의 모든 포트를 언어별 폴더(`go/`, `ts/`, `py/`, `c/`, `rust/`)로 한곳에 담고, 포트들이 공유하는 개념과 논문을 함께 둔다. 설치·사용법·API 세부는 각 폴더의 README에 있다.
 
-## 저장소
+## 포트
 
-| 언어 | 저장소 | 패키지 | 설치 |
+| 언어 | 폴더 | 패키지 | 설치 |
 |---|---|---|---|
-| Go | [toulmingo](https://github.com/toulminhq/toulmingo) | `github.com/toulminhq/toulmingo/pkg/toulmin` | `go get github.com/toulminhq/toulmingo/pkg/toulmin` |
-| TypeScript | [toulmints](https://github.com/toulminhq/toulmints) | npm `toulmin` | `npm install toulmin` |
-| Python | [toulminpy](https://github.com/toulminhq/toulminpy) | PyPI `toulmin` (planned) | `pip install toulmin` |
-| C | [toulminc](https://github.com/toulminhq/toulminc) | `toulmin` (C11 정적 라이브러리) | 저장소를 vendoring하고 `make build`, 또는 `make install` (그 README 참조) |
-| Rust | [toulminrust](https://github.com/toulminhq/toulminrust) | crate `toulmin` | `cargo add toulmin --git https://github.com/toulminhq/toulminrust` |
+| Go | [go/](https://github.com/toulminhq/toulmin/tree/main/go) | `github.com/toulminhq/toulmin/go/pkg/toulmin` | `go get github.com/toulminhq/toulmin/go/pkg/toulmin` |
+| TypeScript | [ts/](https://github.com/toulminhq/toulmin/tree/main/ts) | npm `toulmin` | `npm install toulmin` |
+| Python | [py/](https://github.com/toulminhq/toulmin/tree/main/py) | PyPI `toulmin` (planned) | `pip install toulmin` |
+| C | [c/](https://github.com/toulminhq/toulmin/tree/main/c) | `toulmin` (C11 정적 라이브러리) | `c/` 폴더를 vendoring하고 `make build`, 또는 `make install` (그 README 참조) |
+| Rust | [rust/](https://github.com/toulminhq/toulmin/tree/main/rust) | crate `toulmin` | `cargo add toulmin --git https://github.com/toulminhq/toulmin` |
 
-Go 포트가 참조 구현이다. AI 에이전트용 매뉴얼은 [toulmingo `MANUAL.md`](https://github.com/toulminhq/toulmingo/blob/main/MANUAL.md)다.
+Go 포트가 참조 구현이다. AI 에이전트용 매뉴얼은 [`go/MANUAL.md`](https://github.com/toulminhq/toulmin/blob/main/go/MANUAL.md)다.
 
 ## 예시
 
@@ -108,7 +108,7 @@ toulmin: **요구사항마다 2줄, 기존 코드 변경 없음.** if-else: **�
 
 ## 핵심 개념
 
-아래 개념은 모든 포트가 공유한다. 예시는 Go 이름으로 쓴다. 언어별 API는 각 저장소의 README를 본다.
+아래 개념은 모든 포트가 공유한다. 예시는 Go 이름으로 쓴다. 언어별 API는 각 폴더의 README를 본다.
 
 ### 규칙은 함수다
 
@@ -266,7 +266,7 @@ overdrawn := g.Counter(isOverdrawn).Level(toulmin.Fail)
 (verdict가 위로 흐른다), 실행은 `Run`을 따라 *아래로* 합성된다(하위 그래프의 verdict는 격리되고
 에러만 전파된다). 실행 합성은 DAG여야 한다 — 사이클은 사전에 거부되고, 깊이는 64로 제한된다.
 
-`RunOn` 핸들러 + `Run(g)` 실행 합성은 Go, TypeScript, Python, C 포트 모두에서 제공된다. 핸들러 시그니처, trace API, 평가 옵션, spec, 테스트 헬퍼, 프레임워크 패키지는 각 언어 저장소에 있다([저장소](#저장소) 참조).
+`RunOn` 핸들러 + `Run(g)` 실행 합성은 Go, TypeScript, Python, C 포트 모두에서 제공된다. 핸들러 시그니처, trace API, 평가 옵션, spec, 테스트 헬퍼, 프레임워크 패키지는 각 언어 폴더에 있다([포트](#포트) 참조).
 
 ## TANGEUL
 

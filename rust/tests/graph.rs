@@ -1,4 +1,4 @@
-//! Port of toulminpy/tests/test_graph.py.
+//! Port of py/tests/test_graph.py.
 //!
 //! `Graph::rules` / `Graph::defeats` are not public in Rust, so rule counts are read from
 //! the Run trace (one entry per registered rule) and edge rewiring is checked by behaviour.

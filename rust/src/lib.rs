@@ -1,6 +1,6 @@
 //! toulmin — Toulmin 논증 모델 기반 규칙 엔진의 Rust 포트.
 //!
-//! 규칙은 함수, 예외는 그래프 간선이다. Go 코어(`toulmingo/pkg/toulmin`)와
+//! 규칙은 함수, 예외는 그래프 간선이다. Go 코어(`go/pkg/toulmin`)와
 //! Python·TypeScript·C 포트와 동작을 일치시킨다.
 //!
 //! verdict는 h-Categoriser로 계산하는 연속값 `[-1, +1]`이다:

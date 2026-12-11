@@ -1,8 +1,8 @@
-# toulminpy
+# toulmin — Python
 
 Python port of [toulmin](https://github.com/toulminhq/toulmin), the Toulmin argumentation-based rule engine. Packaged as `toulmin`. Rules are functions. Exceptions are graph edges.
 
-Concepts shared by every port (defeats graph, verdict, graded rules, attack force, Run) are described in the [toulmin index repository](https://github.com/toulminhq/toulmin). This README covers the Python API.
+Concepts shared by every port (defeats graph, verdict, graded rules, attack force, Run) are described in the [toulmin repository README](https://github.com/toulminhq/toulmin). This README covers the Python API.
 
 ## Install
 

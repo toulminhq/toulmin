@@ -1,4 +1,4 @@
-//! Port of toulminpy/tests/test_run_compose.py.
+//! Port of py/tests/test_run_compose.py.
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};

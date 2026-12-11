@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/toulminhq/toulmingo/internal/cli"
+	"github.com/toulminhq/toulmin/go/internal/cli"
 )
 
 func main() {

@@ -1,4 +1,4 @@
-module github.com/toulminhq/toulmingo
+module github.com/toulminhq/toulmin/go
 
 go 1.27.4
 

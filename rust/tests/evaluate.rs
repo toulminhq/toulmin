@@ -1,4 +1,4 @@
-//! Port of toulminpy/tests/test_evaluate.py.
+//! Port of py/tests/test_evaluate.py.
 //!
 //! Skipped: test_none_ctx (Rust `evaluate` takes `&Rc<dyn Context>`; a null ctx cannot be passed).
 

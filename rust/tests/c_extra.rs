@@ -1,4 +1,4 @@
-//! C 포트(toulminc/tests/test_*.c)의 시험 중 Python 시험이 다루지 않는 경우를 옮긴 것.
+//! C 포트(c/tests/test_*.c)의 시험 중 Python 시험이 다루지 않는 경우를 옮긴 것.
 //! 허용 오차는 원본을 따른다: 기본 시험 1e-9, 공식 시험 1e-12.
 
 use std::any::Any;
@@ -82,7 +82,7 @@ fn short(id: &str) -> String {
 // test_verdict.c
 // ---------------------------------------------------------------------------
 
-// toulminc/tests/test_verdict.c test_verdict_range: warrant 자신의 범위 밖·NaN verdict는
+// c/tests/test_verdict.c test_verdict_range: warrant 자신의 범위 밖·NaN verdict는
 // evaluate(trace 켬·끔)와 run 모두 Rule 오류.
 #[test]
 fn verdict_range_self() {
@@ -108,7 +108,7 @@ fn verdict_range_self() {
     }
 }
 
-// toulminc/tests/test_verdict.c test_verdict_range: 공격자(verdict 2.0)의 범위 오류도 전파된다.
+// c/tests/test_verdict.c test_verdict_range: 공격자(verdict 2.0)의 범위 오류도 전파된다.
 #[test]
 fn verdict_range_attacker() {
     let g = Graph::new("range-attacker");
@@ -123,7 +123,7 @@ fn verdict_range_attacker() {
     assert_eq!(err.kind(), ErrorKind::Rule);
 }
 
-// toulminc/tests/test_verdict.c test_except_gate: bool 예외 w ← c ← d(Except).
+// c/tests/test_verdict.c test_except_gate: bool 예외 w ← c ← d(Except).
 // 강도 0.5면 c 적용도 0.5 → c verdict 0 → w = 1/3. 강도 1이면 w = 1.
 #[test]
 fn except_gate_bool_except_force() {
@@ -151,7 +151,7 @@ fn except_gate_bool_except_force() {
     }
 }
 
-// toulminc/tests/test_verdict.c test_attack_force: attacks == attacks_with_force(…, 1.0)
+// c/tests/test_verdict.c test_attack_force: attacks == attacks_with_force(…, 1.0)
 // (비트 단위). w(v 1) ← c(v 0.5, counter), d(v 1, q 0.3, except) → verdict -0.2.
 #[test]
 fn attack_force_default_equals_explicit() {
@@ -184,7 +184,7 @@ fn attack_force_default_equals_explicit() {
     near(got[0], -0.2, 1e-12);
 }
 
-// toulminc/tests/test_verdict.c test_attack_force: NaN·-0.1·1.1 force는 InvalidArg.
+// c/tests/test_verdict.c test_attack_force: NaN·-0.1·1.1 force는 InvalidArg.
 // C는 빌더 오류를 래치해 evaluate가 TOULMIN_ERR_BUILDER를 내지만, Rust에는 래치가 없고
 // 간선만 추가되지 않는다. 그래서 c는 공격자가 아니라 warrant로 남고, evaluate는
 // 공격 없는 두 warrant(verdict 1)를 낸다.
@@ -210,7 +210,7 @@ fn attack_force_rejects_bad() {
     }
 }
 
-// toulminc/tests/test_verdict.c test_attack_force: 경계 0·1은 합법, 다른 graph는 InvalidArg.
+// c/tests/test_verdict.c test_attack_force: 경계 0·1은 합법, 다른 graph는 InvalidArg.
 #[test]
 fn attack_force_bounds_and_cross_graph() {
     let g = Graph::new("force-ok");
@@ -234,7 +234,7 @@ fn attack_force_bounds_and_cross_graph() {
     assert_eq!(r.len(), 1);
 }
 
-// toulminc/tests/test_verdict.c test_trace_rule_verdict: Evaluate trace w(v 0.5) ← c(v 0).
+// c/tests/test_verdict.c test_trace_rule_verdict: Evaluate trace w(v 0.5) ← c(v 0).
 // 엔트리마다 규칙 자신의 v, 0은 Active. a 0.75, S 0.5 → raw 0.5 → verdict 0.
 #[test]
 fn trace_rule_verdict_evaluate() {
@@ -257,7 +257,7 @@ fn trace_rule_verdict_evaluate() {
     near(r[0].verdict, 0.0, 1e-12);
 }
 
-// toulminc/tests/test_verdict.c test_trace_rule_verdict: Run trace는 전 노드 rule_verdict,
+// c/tests/test_verdict.c test_trace_rule_verdict: Run trace는 전 노드 rule_verdict,
 // Active(v > -1 && verdict > 0)만 발화.
 #[test]
 fn trace_rule_verdict_run() {
@@ -297,7 +297,7 @@ fn trace_rule_verdict_run() {
     assert_eq!(rr.results[1].applicability, 0.5);
 }
 
-// toulminc/tests/test_verdict.c test_verdict_register: 같은 함수를 역할만 바꿔 다시 등록하면
+// c/tests/test_verdict.c test_verdict_register: 같은 함수를 역할만 바꿔 다시 등록하면
 // 중복이고, 다른 함수(bool 규칙)는 별개 정체성이다.
 #[test]
 fn verdict_register_duplicate_across_roles() {
@@ -357,7 +357,7 @@ impl Spec for BadSpec {
     }
 }
 
-// toulminc/tests/test_graph.c test_register_and_duplicate: 같은 함수 재등록은 중복,
+// c/tests/test_graph.c test_register_and_duplicate: 같은 함수 재등록은 중복,
 // 구별자(C의 user_data, Rust의 spec)가 다르면 별개, 다른 함수도 별개.
 #[test]
 fn register_and_duplicate() {
@@ -375,7 +375,7 @@ fn register_and_duplicate() {
     g.except(other_fn).unwrap();
 }
 
-// toulminc/tests/test_graph.c test_with_changes_id: with_spec은 규칙 ID를 바꾸고 spec 정체성을 담는다.
+// c/tests/test_graph.c test_with_changes_id: with_spec은 규칙 ID를 바꾸고 spec 정체성을 담는다.
 #[test]
 fn with_changes_id() {
     let g = Graph::new("test");
@@ -390,7 +390,7 @@ fn with_changes_id() {
     );
 }
 
-// toulminc/tests/test_graph.c test_with_deferred_errors: validate 실패는 InvalidArg이고
+// c/tests/test_graph.c test_with_deferred_errors: validate 실패는 InvalidArg이고
 // spec을 붙이지 않는다(C는 빌더 오류로 래치).
 #[test]
 fn with_validate_failure() {
@@ -402,7 +402,7 @@ fn with_validate_failure() {
     assert_eq!(r.id(), before);
 }
 
-// toulminc/tests/test_graph.c test_attacks: 유효 간선은 Ok, 다른 그래프와의 간선은 InvalidArg.
+// c/tests/test_graph.c test_attacks: 유효 간선은 Ok, 다른 그래프와의 간선은 InvalidArg.
 #[test]
 fn attacks_cross_graph() {
     let g = Graph::new("test");
@@ -418,7 +418,7 @@ fn attacks_cross_graph() {
 // test_trace.c
 // ---------------------------------------------------------------------------
 
-// toulminc/tests/test_trace.c test_trace_entries: Evaluate trace 엔트리 필드 — specs 없음,
+// c/tests/test_trace.c test_trace_entries: Evaluate trace 엔트리 필드 — specs 없음,
 // qualifier 1, ground 없음(Evaluate 경로), duration 끔, warrant가 먼저.
 #[test]
 fn trace_entries_fields() {
@@ -449,7 +449,7 @@ fn trace_entries_fields() {
 // test_map_context.c
 // ---------------------------------------------------------------------------
 
-// toulminc/tests/test_map_context.c test_map_context: 미존재 키, set/get 같은 값, 재설정은 갱신,
+// c/tests/test_map_context.c test_map_context: 미존재 키, set/get 같은 값, 재설정은 갱신,
 // 여러 키 공존.
 #[test]
 fn map_context() {
@@ -472,7 +472,7 @@ fn map_context() {
 // test_run.c
 // ---------------------------------------------------------------------------
 
-// toulminc/tests/test_run.c test_run_on_active_only: w(Active)와 w2(counter에 패배, verdict 0)
+// c/tests/test_run.c test_run_on_active_only: w(Active)와 w2(counter에 패배, verdict 0)
 // — w의 핸들러만 발화.
 #[test]
 fn run_on_active_only() {
@@ -497,7 +497,7 @@ fn run_on_active_only() {
     assert!(!w2_ran.get());
 }
 
-// toulminc/tests/test_run.c test_run_trace_fields: 전 노드 trace(비활성 포함), ground == ctx
+// c/tests/test_run.c test_run_trace_fields: 전 노드 trace(비활성 포함), ground == ctx
 // (같은 포인터), duration 없음, 이름으로 조회.
 #[test]
 fn run_trace_fields() {
@@ -524,7 +524,7 @@ fn run_trace_fields() {
     assert!(tr.get("no-such-node").is_none());
 }
 
-// toulminc/tests/test_run.c test_run_handler_error: 실패 핸들러는 TOULMIN_ERR_HANDLER(= ErrorKind::Handler).
+// c/tests/test_run.c test_run_handler_error: 실패 핸들러는 TOULMIN_ERR_HANDLER(= ErrorKind::Handler).
 #[test]
 fn run_handler_error() {
     let g = Graph::new("g");
@@ -535,7 +535,7 @@ fn run_handler_error() {
     assert_eq!(err.kind(), ErrorKind::Handler);
 }
 
-// toulminc/tests/test_run.c test_run_depth_guard: 66개 그래프 선형 사슬(순환 없음) → RunDepth.
+// c/tests/test_run.c test_run_depth_guard: 66개 그래프 선형 사슬(순환 없음) → RunDepth.
 #[test]
 fn run_depth_guard() {
     const N: usize = 66;
@@ -570,7 +570,7 @@ fn eoff_fn(_: &dyn Context, _: &[Rc<dyn Spec>]) -> Out<bool> {
     Ok((false, None))
 }
 
-// toulminc/tests/test_expectations.c test_expectations: 실제 그래프 결과(verdict 1, 1/3, 0건)에
+// c/tests/test_expectations.c test_expectations: 실제 그래프 결과(verdict 1, 1/3, 0건)에
 // 기대값을 적용한다.
 #[test]
 fn expectations_on_graph_results() {

@@ -4,4 +4,4 @@ package toulmin
 
 // toulminImportPath is the import path under which rule/do signatures name
 // Context and Specs.
-const toulminImportPath = "github.com/toulminhq/toulmingo/pkg/toulmin"
+const toulminImportPath = "github.com/toulminhq/toulmin/go/pkg/toulmin"

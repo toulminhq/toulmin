@@ -1,8 +1,8 @@
-# toulmingo
+# toulmin — Go
 
 [toulmin](https://github.com/toulminhq/toulmin)(Toulmin 논증 모델 기반 규칙 엔진)의 Go 포트이자 참조 구현이다. 규칙은 Go 함수다. 예외는 그래프 엣지다.
 
-모든 포트가 공유하는 개념(defeats graph, verdict, 등급 규칙, 공격 강도, Level, Run)은 [toulmin 색인 저장소](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다. 이 README는 Go API를 다룬다.
+모든 포트가 공유하는 개념(defeats graph, verdict, 등급 규칙, 공격 강도, Level, Run)은 [toulmin 저장소 README](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다. 이 README는 Go API를 다룬다.
 
 - [`MANUAL.md`](MANUAL.md) — AI 에이전트용 매뉴얼(영어)
 - [`pkg/README.md`](pkg/README.md), [`pkg/toulmin/README.md`](pkg/toulmin/README.md) — 패키지 참조
@@ -10,7 +10,7 @@
 ## 설치
 
 ```bash
-go get github.com/toulminhq/toulmingo/pkg/toulmin
+go get github.com/toulminhq/toulmin/go/pkg/toulmin
 ```
 
 ## 빠른 시작

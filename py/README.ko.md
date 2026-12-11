@@ -1,8 +1,8 @@
-# toulminpy
+# toulmin — Python
 
 [toulmin](https://github.com/toulminhq/toulmin)(Toulmin 논증 모델 기반 규칙 엔진)의 Python 포트다. 패키지 이름은 `toulmin`이다. 규칙은 함수다. 예외는 그래프 엣지다.
 
-모든 포트가 공유하는 개념(defeats graph, verdict, 등급 규칙, 공격 강도, Run)은 [toulmin 색인 저장소](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다. 이 README는 Python API를 다룬다.
+모든 포트가 공유하는 개념(defeats graph, verdict, 등급 규칙, 공격 강도, Run)은 [toulmin 저장소 README](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다. 이 README는 Python API를 다룬다.
 
 ## 설치
 

@@ -1,8 +1,8 @@
-# toulmingo
+# toulmin — Go
 
 Go port of [toulmin](https://github.com/toulminhq/toulmin), the Toulmin argumentation-based rule engine, and its reference implementation. Rules are Go functions. Exceptions are graph edges.
 
-Concepts shared by every port (defeats graph, verdict, graded rules, attack force, Level, Run) are described in the [toulmin index repository](https://github.com/toulminhq/toulmin). This README covers the Go API.
+Concepts shared by every port (defeats graph, verdict, graded rules, attack force, Level, Run) are described in the [toulmin repository README](https://github.com/toulminhq/toulmin). This README covers the Go API.
 
 - [`MANUAL.md`](MANUAL.md) — manual for AI agents
 - [`pkg/README.md`](pkg/README.md), [`pkg/toulmin/README.md`](pkg/toulmin/README.md) — package reference
@@ -10,7 +10,7 @@ Concepts shared by every port (defeats graph, verdict, graded rules, attack forc
 ## Install
 
 ```bash
-go get github.com/toulminhq/toulmingo/pkg/toulmin
+go get github.com/toulminhq/toulmin/go/pkg/toulmin
 ```
 
 ## Quick start
