@@ -174,6 +174,10 @@ toulmin evaluate    # 예시 실행
 
 이 엔진 위에 컴파일되는 마크다운 정책 언어 TANGEUL(파서·검증기·코드 생성·effect 분석·saga 런타임·`tango` CLI)은 별도 저장소에 있다: [github.com/toulminhq/tango](https://github.com/toulminhq/tango).
 
+## 이름
+
+이 프로젝트는 철학자 스티븐 툴민(Stephen Toulmin, 1922–2009)의 논증 모델을 구현하며, 이름도 그 모델에서 따왔다. 툴민 본인, 유족, 관련 기관과 관계가 없고 그들의 승인이나 후원을 받지 않은 독립 프로젝트다.
+
 ## 라이선스
 
 MIT — [`LICENSE`](LICENSE)와 [`NOTICE`](NOTICE) 참조.

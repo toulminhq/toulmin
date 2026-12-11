@@ -176,6 +176,10 @@ You can use the core without any framework. Writing your own rule functions — 
 
 TANGEUL, the markdown policy language that compiles onto this engine (parser, validator, codegen, effect analysis, saga runtime and the `tango` CLI), lives in its own repository: [github.com/toulminhq/tango](https://github.com/toulminhq/tango).
 
+## Name
+
+This project implements the argumentation model of the philosopher Stephen Toulmin (1922–2009) and takes its name from that model. It is an independent project. It is not affiliated with, endorsed by, or sponsored by Stephen Toulmin, his estate, or any institution associated with him.
+
 ## License
 
 MIT — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
