@@ -17,10 +17,10 @@ TypeScript, Python, Go, C 룰 엔진(Rust 구현 중). 규칙은 함수다. 예�
 | 언어 | 저장소 | 패키지 | 설치 |
 |---|---|---|---|
 | Go | [toulmingo](https://github.com/toulminhq/toulmingo) | `github.com/toulminhq/toulmingo/pkg/toulmin` | `go get github.com/toulminhq/toulmingo/pkg/toulmin` |
-| TypeScript | [toulmints](https://github.com/toulminhq/toulmints) | npm `rulecat` | `npm install rulecat` |
-| Python | [toulminpy](https://github.com/toulminhq/toulminpy) | PyPI `rulecat` (planned) | `pip install rulecat` |
-| C | [toulminc](https://github.com/toulminhq/toulminc) | `rulecat` (C11 정적 라이브러리) | 저장소를 vendoring하고 `make build`, 또는 `make install` (그 README 참조) |
-| Rust | [toulminrust](https://github.com/toulminhq/toulminrust) | crate `rulecat` | `cargo add rulecat --git https://github.com/toulminhq/toulminrust` |
+| TypeScript | [toulmints](https://github.com/toulminhq/toulmints) | npm `toulmin` | `npm install toulmin` |
+| Python | [toulminpy](https://github.com/toulminhq/toulminpy) | PyPI `toulmin` (planned) | `pip install toulmin` |
+| C | [toulminc](https://github.com/toulminhq/toulminc) | `toulmin` (C11 정적 라이브러리) | 저장소를 vendoring하고 `make build`, 또는 `make install` (그 README 참조) |
+| Rust | [toulminrust](https://github.com/toulminhq/toulminrust) | crate `toulmin` | `cargo add toulmin --git https://github.com/toulminhq/toulminrust` |
 
 Go 포트가 참조 구현이다. AI 에이전트용 매뉴얼은 [toulmingo `MANUAL.md`](https://github.com/toulminhq/toulmingo/blob/main/MANUAL.md)다.
 
@@ -123,8 +123,8 @@ def fn(ctx: Context, specs: list[Spec]) -> tuple[float | bool, Any]: ...
 func fn(ctx Context, specs Specs) (float64, any) // v ∈ [-1, +1]. (bool, any) 꼴은 deprecated, 다음 정리 때 제거
 
 // C
-bool rc_rule_func(...);     /* rc_graph_rule / _counter / _except로 등록 */
-rc_verdict_func(... double *out_verdict); /* rc_graph_rule_verdict / _counter_verdict / _except_verdict로 등록 */
+bool toulmin_rule_func(...);     /* toulmin_graph_rule / _counter / _except로 등록 */
+toulmin_verdict_func(... double *out_verdict); /* toulmin_graph_rule_verdict / _counter_verdict / _except_verdict로 등록 */
 ```
 
 - `ctx` = get/set 기반의 요청별 컨텍스트 (사용자, IP, 컨텍스트)
@@ -163,7 +163,7 @@ expunged.Attacks(criminal)  // 말소가 전과를 무력화
 
 **Supersedes는 크리스프한 우선권이다.** `Attacks`는 h-Categoriser에 가중치로 반영되지만 `winner.Supersedes(loser)`는 그렇지 않다. `winner`의 적용도 `a_eff > 0`이면 `loser`는 verdict가 낮아지는 게 아니라 집계에서 통째로 배제된다 — trace에 `Excluded`로 표시되고 순회 자체에 들어가지 않는다. 한 규칙이 다른 규칙과 저울질하는 게 아니라 그냥 우선해야 할 때 쓴다.
 
-`a_eff`는 `winner` 자신의 `(v+1)/2`에 `Except` 게이트를 곱한 값이다(아래 참조). `Counter` 반박은 반영하지 않고, `Strict`인 winner는 `(v+1)/2` 그대로다. `a_eff`가 0.3처럼 일부만 남아도 loser 전체를 배제한다. 예: VIP 할인이 일반 할인을 배제한다. "정지된 VIP" 예외가 VIP 할인을 완전히 막으면 일반 할인은 배제되지 않아 고객은 일반 할인을 받는다. 예외 force가 0.5이거나 VIP 할인에 반박이 붙으면 배제는 유지된다. 배제된 규칙도 자기 배제권은 유지한다(`X > Y > Z`에서 `Y`가 배제돼도 `Z`는 배제된다). 네 포트 모두 지원한다(TS·Python `supersedes`, C `rc_rule_supersedes`).
+`a_eff`는 `winner` 자신의 `(v+1)/2`에 `Except` 게이트를 곱한 값이다(아래 참조). `Counter` 반박은 반영하지 않고, `Strict`인 winner는 `(v+1)/2` 그대로다. `a_eff`가 0.3처럼 일부만 남아도 loser 전체를 배제한다. 예: VIP 할인이 일반 할인을 배제한다. "정지된 VIP" 예외가 VIP 할인을 완전히 막으면 일반 할인은 배제되지 않아 고객은 일반 할인을 받는다. 예외 force가 0.5이거나 VIP 할인에 반박이 붙으면 배제는 유지된다. 배제된 규칙도 자기 배제권은 유지한다(`X > Y > Z`에서 `Y`가 배제돼도 `Z`는 배제된다). 네 포트 모두 지원한다(TS·Python `supersedes`, C `toulmin_rule_supersedes`).
 
 ### Verdict
 
@@ -194,12 +194,12 @@ verdict = 2 × raw - 1
 
 | | Go | TypeScript | Python | C |
 |---|---|---|---|---|
-| 등급 규칙 | `(float64, any)` | `[number, unknown]` | `(float, Any)` | `rc_verdict_func` + `rc_graph_*_verdict` |
-| 공격 강도 | `Attacks(t, f)` | `attacks(t, f)` | `attacks(t, force=f)` | `rc_rule_attacks_with_force(r, t, f)` |
-| 적용도 | `EvalResult.Applicability` | `applicability` | `applicability` | `rc_eval_result.applicability` |
-| 규칙 자체의 v | `TraceEntry.RuleVerdict` | `ruleVerdict` | `rule_verdict` | `rc_trace_entry.rule_verdict` |
-| 잘못된 force·qualifier | panic | 예외 | `ValueError` | `RC_ERR_INVALID_ARG` |
-| 잘못된 규칙 verdict | `Evaluate` 오류 | 오류 | `RuntimeError` | `RC_ERR_RULE` |
+| 등급 규칙 | `(float64, any)` | `[number, unknown]` | `(float, Any)` | `toulmin_verdict_func` + `toulmin_graph_*_verdict` |
+| 공격 강도 | `Attacks(t, f)` | `attacks(t, f)` | `attacks(t, force=f)` | `toulmin_rule_attacks_with_force(r, t, f)` |
+| 적용도 | `EvalResult.Applicability` | `applicability` | `applicability` | `toulmin_eval_result.applicability` |
+| 규칙 자체의 v | `TraceEntry.RuleVerdict` | `ruleVerdict` | `rule_verdict` | `toulmin_trace_entry.rule_verdict` |
+| 잘못된 force·qualifier | panic | 예외 | `ValueError` | `TOULMIN_ERR_INVALID_ARG` |
+| 잘못된 규칙 verdict | `Evaluate` 오류 | 오류 | `RuntimeError` | `TOULMIN_ERR_RULE` |
 
 TypeScript와 Python에서 수도 boolean도 아닌 반환값(`undefined`, `None`)은 "거짓"이 아니라 오류다.
 
@@ -308,6 +308,10 @@ overdrawn := g.Counter(isOverdrawn).Level(toulmin.Fail)
 ## 사용 사례
 
 - **[filefunc](https://github.com/park-jun-woo/filefunc)** — LLM 네이티브 Go 코드 구조 도구. `validate` 명령이 toulmin defeats graph로 규칙 예외(F5, F6 등)를 처리한다.
+
+## 이름
+
+이 프로젝트는 철학자 스티븐 툴민(Stephen Toulmin, 1922–2009)의 논증 모델을 구현하며, 이름도 그 모델에서 따왔다. 툴민 본인, 유족, 관련 기관과 관계가 없고 그들의 승인이나 후원을 받지 않은 독립 프로젝트다.
 
 ## 라이선스
 

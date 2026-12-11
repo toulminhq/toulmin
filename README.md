@@ -17,10 +17,10 @@ This repository is the index of toulmin: the concepts shared by every port, the 
 | Language | Repository | Package | Install |
 |---|---|---|---|
 | Go | [toulmingo](https://github.com/toulminhq/toulmingo) | `github.com/toulminhq/toulmingo/pkg/toulmin` | `go get github.com/toulminhq/toulmingo/pkg/toulmin` |
-| TypeScript | [toulmints](https://github.com/toulminhq/toulmints) | npm `rulecat` | `npm install rulecat` |
-| Python | [toulminpy](https://github.com/toulminhq/toulminpy) | PyPI `rulecat` (planned) | `pip install rulecat` |
-| C | [toulminc](https://github.com/toulminhq/toulminc) | `rulecat` (C11 static library) | vendor the repository and `make build`, or `make install` (see its README) |
-| Rust | [toulminrust](https://github.com/toulminhq/toulminrust) | crate `rulecat` | `cargo add rulecat --git https://github.com/toulminhq/toulminrust` |
+| TypeScript | [toulmints](https://github.com/toulminhq/toulmints) | npm `toulmin` | `npm install toulmin` |
+| Python | [toulminpy](https://github.com/toulminhq/toulminpy) | PyPI `toulmin` (planned) | `pip install toulmin` |
+| C | [toulminc](https://github.com/toulminhq/toulminc) | `toulmin` (C11 static library) | vendor the repository and `make build`, or `make install` (see its README) |
+| Rust | [toulminrust](https://github.com/toulminhq/toulminrust) | crate `toulmin` | `cargo add toulmin --git https://github.com/toulminhq/toulminrust` |
 
 The Go port is the reference implementation. Its manual for AI agents is [toulmingo `MANUAL.md`](https://github.com/toulminhq/toulmingo/blob/main/MANUAL.md).
 
@@ -83,15 +83,15 @@ results, _ := g.Evaluate(ctx)
 ### C
 
 ```c
-rc_graph *g = rc_graph_create("api:access");
-rc_rule *auth    = rc_graph_rule(g, is_authenticated, NULL);
-rc_rule *blocked = rc_graph_counter(g, is_ip_blocked, NULL);
-rc_rule *exempt  = rc_graph_except(g, is_internal_ip, NULL);
-rc_rule_attacks(blocked, auth);
-rc_rule_attacks(exempt, blocked);
+toulmin_graph *g = toulmin_graph_create("api:access");
+toulmin_rule *auth    = toulmin_graph_rule(g, is_authenticated, NULL);
+toulmin_rule *blocked = toulmin_graph_counter(g, is_ip_blocked, NULL);
+toulmin_rule *exempt  = toulmin_graph_except(g, is_internal_ip, NULL);
+toulmin_rule_attacks(blocked, auth);
+toulmin_rule_attacks(exempt, blocked);
 
-rc_results *res = NULL;
-rc_graph_evaluate(g, ctx, NULL, &res);   // res[0].verdict > 0: allow
+toulmin_results *res = NULL;
+toulmin_graph_evaluate(g, ctx, NULL, &res);   // res[0].verdict > 0: allow
 ```
 
 Requirements evolve. Each day: 2 lines added, nothing else changes. Now the same evolution with if-else:
@@ -197,8 +197,8 @@ def fn(ctx: Context, specs: list[Spec]) -> tuple[float | bool, Any]: ...
 func fn(ctx Context, specs Specs) (float64, any) // v in [-1, +1]; the (bool, any) form is deprecated, removed in the next cleanup
 
 // C
-bool rc_rule_func(...);     /* register with rc_graph_rule / _counter / _except */
-rc_verdict_func(... double *out_verdict); /* register with rc_graph_rule_verdict / _counter_verdict / _except_verdict */
+bool toulmin_rule_func(...);     /* register with toulmin_graph_rule / _counter / _except */
+toulmin_verdict_func(... double *out_verdict); /* register with toulmin_graph_rule_verdict / _counter_verdict / _except_verdict */
 ```
 
 - `ctx` = context with get/set for per-request facts (user, IP, context)
@@ -237,7 +237,7 @@ expunged.Attacks(criminal)  // expungement neutralizes criminal record
 
 **Supersedes is a crisp override.** `Attacks` weighs into the h-Categoriser; `winner.Supersedes(loser)` doesn't. While `winner`'s applicability `a_eff > 0`, `loser` is dropped from the tally outright — marked `Excluded` in the trace, never traversed — instead of merely having its verdict lowered. Use it when one rule must flatly take precedence over another rather than weigh against it.
 
-`a_eff` is `winner`'s own `(v+1)/2` after its `Except` gates (see below); `Counter` rebuttals do not count, and a `Strict` winner keeps `(v+1)/2`. Any positive `a_eff`, even 0.3, excludes the whole loser. Example: a VIP discount supersedes the general discount. If a "suspended VIP" exception fully gates the VIP discount, the general discount is no longer excluded, so the customer still gets it; an exception with force 0.5 or a rebuttal against the VIP discount keeps the exclusion. An excluded rule keeps its own power to exclude (`X > Y > Z`: `Z` stays excluded even though `Y` is). Available in all four ports (`supersedes` in TS/Python, `rc_rule_supersedes` in C).
+`a_eff` is `winner`'s own `(v+1)/2` after its `Except` gates (see below); `Counter` rebuttals do not count, and a `Strict` winner keeps `(v+1)/2`. Any positive `a_eff`, even 0.3, excludes the whole loser. Example: a VIP discount supersedes the general discount. If a "suspended VIP" exception fully gates the VIP discount, the general discount is no longer excluded, so the customer still gets it; an exception with force 0.5 or a rebuttal against the VIP discount keeps the exclusion. An excluded rule keeps its own power to exclude (`X > Y > Z`: `Z` stays excluded even though `Y` is). Available in all four ports (`supersedes` in TS/Python, `toulmin_rule_supersedes` in C).
 
 ### Verdict
 
@@ -266,12 +266,12 @@ A rule function may return how much it applies instead of a plain yes/no. All fo
 
 | | Go | TypeScript | Python | C |
 |---|---|---|---|---|
-| graded rule | `(float64, any)` | `[number, unknown]` | `(float, Any)` | `rc_verdict_func` + `rc_graph_*_verdict` |
-| attack force | `Attacks(t, f)` | `attacks(t, f)` | `attacks(t, force=f)` | `rc_rule_attacks_with_force(r, t, f)` |
-| applicability | `EvalResult.Applicability` | `applicability` | `applicability` | `rc_eval_result.applicability` |
-| rule's own v | `TraceEntry.RuleVerdict` | `ruleVerdict` | `rule_verdict` | `rc_trace_entry.rule_verdict` |
-| invalid force / qualifier | panic | throws | `ValueError` | `RC_ERR_INVALID_ARG` |
-| invalid rule verdict | `Evaluate` error | error | `RuntimeError` | `RC_ERR_RULE` |
+| graded rule | `(float64, any)` | `[number, unknown]` | `(float, Any)` | `toulmin_verdict_func` + `toulmin_graph_*_verdict` |
+| attack force | `Attacks(t, f)` | `attacks(t, f)` | `attacks(t, force=f)` | `toulmin_rule_attacks_with_force(r, t, f)` |
+| applicability | `EvalResult.Applicability` | `applicability` | `applicability` | `toulmin_eval_result.applicability` |
+| rule's own v | `TraceEntry.RuleVerdict` | `ruleVerdict` | `rule_verdict` | `toulmin_trace_entry.rule_verdict` |
+| invalid force / qualifier | panic | throws | `ValueError` | `TOULMIN_ERR_INVALID_ARG` |
+| invalid rule verdict | `Evaluate` error | error | `RuntimeError` | `TOULMIN_ERR_RULE` |
 
 In TypeScript and Python a return value that is neither a number nor a boolean (`undefined`, `None`) is an error, not "false".
 
@@ -381,6 +381,10 @@ TANGEUL, the markdown policy language that compiles onto this engine (parser, va
 ## Used By
 
 - **[filefunc](https://github.com/park-jun-woo/filefunc)** — LLM-native Go code structure tool. The `validate` command uses toulmin defeats graph to handle rule exceptions (F5, F6, etc.).
+
+## Name
+
+This project implements the argumentation model of the philosopher Stephen Toulmin (1922–2009) and takes its name from that model. It is an independent project. It is not affiliated with, endorsed by, or sponsored by Stephen Toulmin, his estate, or any institution associated with him.
 
 ## License
 
