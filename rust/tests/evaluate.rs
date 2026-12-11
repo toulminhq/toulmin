@@ -6,7 +6,7 @@ use std::any::Any;
 use std::error::Error as StdError;
 use std::rc::Rc;
 
-use rulecat::{Context, ErrorKind, Graph, MapContext, Spec};
+use toulmin::{Context, ErrorKind, Graph, MapContext, Spec};
 
 fn ctx() -> Rc<dyn Context> {
     Rc::new(MapContext::new())

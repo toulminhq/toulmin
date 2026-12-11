@@ -1,5 +1,5 @@
 [package]
-name = "rulecat"
+name = "toulmin"
 version = "0.10.0"
 edition = "2021"
 description = "Toulmin argumentation-based rule engine for Rust"

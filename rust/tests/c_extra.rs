@@ -7,7 +7,7 @@ use std::error::Error as StdError;
 use std::fmt;
 use std::rc::Rc;
 
-use rulecat::{
+use toulmin::{
     no_result, verdict_above, verdict_at_most, verdict_between, Context, ErrorKind, EvalOption,
     Graph, MapContext, Spec, Trace, TraceEntry,
 };
@@ -61,7 +61,7 @@ fn rb_fn(_: &dyn Context, _: &[Rc<dyn Spec>]) -> Out<bool> {
     Ok((true, None))
 }
 
-fn rc_fn(_: &dyn Context, _: &[Rc<dyn Spec>]) -> Out<bool> {
+fn toulmin_fn(_: &dyn Context, _: &[Rc<dyn Spec>]) -> Out<bool> {
     Ok((true, None))
 }
 
@@ -185,7 +185,7 @@ fn attack_force_default_equals_explicit() {
 }
 
 // toulminc/tests/test_verdict.c test_attack_force: NaN·-0.1·1.1 force는 InvalidArg.
-// C는 빌더 오류를 래치해 evaluate가 RC_ERR_BUILDER를 내지만, Rust에는 래치가 없고
+// C는 빌더 오류를 래치해 evaluate가 TOULMIN_ERR_BUILDER를 내지만, Rust에는 래치가 없고
 // 간선만 추가되지 않는다. 그래서 c는 공격자가 아니라 warrant로 남고, evaluate는
 // 공격 없는 두 warrant(verdict 1)를 낸다.
 #[test]
@@ -482,7 +482,7 @@ fn run_on_active_only() {
     let (a, b) = (w_ran.clone(), w2_ran.clone());
     let w = g.rule(ra_fn).unwrap();
     let w2 = g.rule(rb_fn).unwrap();
-    let c = g.counter(rc_fn).unwrap();
+    let c = g.counter(toulmin_fn).unwrap();
     c.attacks(&w2).unwrap();
     w.run_on(move |_: &TraceEntry, _: &Trace| {
         a.set(true);
@@ -504,7 +504,7 @@ fn run_trace_fields() {
     let g = Graph::new("g");
     let w = g.rule(ra_fn).unwrap();
     let w2 = g.rule(rb_fn).unwrap();
-    let c = g.counter(rc_fn).unwrap();
+    let c = g.counter(toulmin_fn).unwrap();
     c.attacks(&w2).unwrap();
     let ctx = new_ctx();
     let rr = g.run(&ctx, None).unwrap();
@@ -524,7 +524,7 @@ fn run_trace_fields() {
     assert!(tr.get("no-such-node").is_none());
 }
 
-// toulminc/tests/test_run.c test_run_handler_error: 실패 핸들러는 RC_ERR_HANDLER(= ErrorKind::Handler).
+// toulminc/tests/test_run.c test_run_handler_error: 실패 핸들러는 TOULMIN_ERR_HANDLER(= ErrorKind::Handler).
 #[test]
 fn run_handler_error() {
     let g = Graph::new("g");

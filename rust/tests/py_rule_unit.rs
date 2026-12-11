@@ -1,4 +1,4 @@
-//! Port of toulminpy `src/rulecat/test_rule.py`, `test_attack_force.py`,
+//! Port of toulminpy `src/toulmin/test_rule.py`, `test_attack_force.py`,
 //! `test_to_verdict.py`, `test_detect_run_cycle.py`, `test_format_float.py`.
 //!
 //! `attack_force`, `to_verdict`, `format_float` and `detect_run_cycle` are private in
@@ -10,7 +10,7 @@ use std::cell::RefCell;
 use std::error::Error as StdError;
 use std::rc::Rc;
 
-use rulecat::{Context, Error, ErrorKind, Graph, MapContext, Spec, Trace, TraceEntry};
+use toulmin::{Context, Error, ErrorKind, Graph, MapContext, Spec, Trace, TraceEntry};
 
 type BoxError = Box<dyn StdError>;
 type Out<V> = Result<(V, Option<Rc<dyn Any>>), BoxError>;

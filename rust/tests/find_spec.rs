@@ -3,7 +3,7 @@
 use std::any::Any;
 use std::rc::Rc;
 
-use rulecat::{find_spec, Spec};
+use toulmin::{find_spec, Spec};
 
 #[derive(Debug)]
 struct TestSpec {

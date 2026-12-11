@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "rulecat"
+name = "toulmin"
 version = "0.10.0"

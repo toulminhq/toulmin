@@ -1,4 +1,4 @@
-# rulecat (Rust 포트)
+# toulmin (Rust 포트)
 
 Toulmin 논증 모델 기반 규칙 엔진의 Rust 포트. **규칙은 함수, 예외는 그래프 간선이다.**
 Go 코어([toulmingo](https://github.com/toulminhq/toulmingo)의 `pkg/toulmin`), TypeScript([toulmints](https://github.com/toulminhq/toulmints)), Python([toulminpy](https://github.com/toulminhq/toulminpy)), C([toulminc](https://github.com/toulminhq/toulminc)) 포트와 동작을 일치시킨다.
@@ -28,7 +28,7 @@ cargo fmt --check
 ```
 
 - Rust 2021 에디션, 외부 의존성 0개(표준 라이브러리만 쓴다).
-- 크레이트 이름은 다른 포트와 같은 `rulecat`이다.
+- 크레이트 이름은 다른 포트와 같은 `toulmin`이다.
 
 ## 사용
 
@@ -36,7 +36,7 @@ crates.io에는 아직 올리지 않았다. git 의존성으로 쓴다:
 
 ```toml
 [dependencies]
-rulecat = { git = "https://github.com/toulminhq/toulminrust" }
+toulmin = { git = "https://github.com/toulminhq/toulminrust" }
 ```
 
 ## Quick start — access control
@@ -48,7 +48,7 @@ use std::any::Any;
 use std::error::Error;
 use std::rc::Rc;
 
-use rulecat::{Context, Graph, MapContext, Spec};
+use toulmin::{Context, Graph, MapContext, Spec};
 
 type Out = Result<(bool, Option<Rc<dyn Any>>), Box<dyn Error>>;
 
@@ -67,7 +67,7 @@ fn is_internal_ip(ctx: &dyn Context, _: &[Rc<dyn Spec>]) -> Out {
     Ok((ip(ctx).is_some_and(|ip| ip.starts_with("10.")), None))
 }
 
-fn main() -> Result<(), rulecat::Error> {
+fn main() -> Result<(), toulmin::Error> {
     let g = Graph::new("api:access");
     let auth = g.rule(is_authenticated)?;
     let blocked = g.counter(is_ip_blocked)?;
@@ -167,7 +167,7 @@ vip.supersedes(&general)?;   // vip의 a_eff > 0이면 general을 집계에서 �
 
 다른 포트에는 없는, Rust 포트를 쓰기 위한 규약이다.
 
-### 오류 처리 — `Result<_, rulecat::Error>`
+### 오류 처리 — `Result<_, toulmin::Error>`
 
 - 등록(`g.rule/counter/except`), 간선(`attacks`, `attacks_with_force`, `supersedes`),
   검증이 있는 빌더(`with_spec`, `qualifier`), `evaluate`, `run`은 `Result`를 돌려준다.
@@ -184,7 +184,7 @@ vip.supersedes(&general)?;   // vip의 a_eff > 0이면 general을 집계에서 �
 - 같은 함수를 한 그래프에 두 번 등록하면 `ErrorKind::Duplicate`
   (`duplicate rule registration: <id>`)다.
 - 한 팩토리 함수가 만든 클로저들은 타입이 같으므로 같은 함수로 본다. 다른 기준으로 재사용하려면
-  `with_spec(spec)`으로 구분한다(C의 `user_data`·`rc_rule_with`와 같은 역할).
+  `with_spec(spec)`으로 구분한다(C의 `user_data`·`toulmin_rule_with`와 같은 역할).
 - `fn` 포인터(`fn(...) -> ...` 타입)로 바꿔 넘기면 모든 함수가 같은 타입이 되므로 쓰지 않는다.
 
 ### Spec
@@ -258,26 +258,26 @@ for c in &cases {
 
 | Go | TypeScript | Python | C | Rust |
 |---|---|---|---|---|
-| `toulmin.NewGraph("name")` | `new Graph("name")` | `Graph("name")` | `rc_graph_create("name")` | `Graph::new("name")` |
-| `g.Rule(fn)` | `g.rule(fn)` | `g.rule(fn)` | `rc_graph_rule(g, fn, ud)` | `g.rule(f)?` |
-| `g.Counter(fn)` | `g.counter(fn)` | `g.counter(fn)` | `rc_graph_counter(g, fn, ud)` | `g.counter(f)?` |
-| `g.Except(fn)` | `g.except(fn)` | `g.except_(fn)` | `rc_graph_except(g, fn, ud)` | `g.except(f)?` |
-| `r.Attacks(t)` | `r.attacks(t)` | `r.attacks(t)` | `rc_rule_attacks(r, t)` | `r.attacks(&t)?` |
-| `r.Attacks(t, f)` | `r.attacks(t, f)` | `r.attacks(t, force=f)` | `rc_rule_attacks_with_force(r, t, f)` | `r.attacks_with_force(&t, f)?` |
-| `r.Supersedes(t)` | `r.supersedes(t)` | `r.supersedes(t)` | `rc_rule_supersedes(r, t)` | `r.supersedes(&t)?` |
-| `r.With(spec)` | `r.with(spec)` | `r.with_spec(spec)` | `rc_rule_with(r, spec)` | `r.with_spec(spec)?` |
-| `r.Qualifier(q)` | `r.qualifier(q)` | `r.qualifier(q)` | `rc_rule_qualifier(r, q)` | `r.qualifier(q)?` |
-| `r.RunOn(h)` | `r.runOn(h)` | `r.run_on(h)` | `rc_rule_run_on(r, h, ud)` | `r.run_on(h)` |
-| `r.Run(sub)` | `r.run(sub)` | `r.run(sub)` | `rc_rule_run(r, sub)` | `r.run(&sub)` |
-| (없음) | `r.id` | `r.id` | `rc_rule_id(r)` | `r.id()` |
-| `g.Evaluate(ctx, opt)` | `g.evaluate(ctx, opt)` | `g.evaluate(ctx, opt)` | `rc_graph_evaluate(g, ctx, opt, &res)` | `g.evaluate(&ctx, opt)?` |
-| `g.Run(ctx, opt)` | `g.run(ctx, opt)` | `g.run(ctx, opt)` | `rc_graph_run(g, ctx, opt, &rr)` | `g.run(&ctx, opt)?` |
-| `toulmin.NewContext()` | `newContext()` | `MapContext()` | `rc_map_context_create()` | `MapContext::new()` |
-| `specs.Find(n)` | `findSpec(specs, n)` | `find_spec(specs, n)` | `rc_find_spec(specs, len, n)` | `find_spec(&specs, n)` |
-| `toulmin.VerdictAbove(v)` | `verdictAbove(v)` | `verdict_above(v)` | `rc_verdict_above(v)` | `verdict_above(v)` |
-| `toulmin.NoResult` | `noResult` | `no_result` | `rc_no_result()` | `no_result()` |
-| `toulmin.RunCases(t, g, cs)` | `TestCase` 타입만 | `TestCase` 타입만 | `rc_run_cases(g, cs, n, buf, len)` | `TestCase` 타입만 |
-| (GC) | (GC) | (GC) | `rc_*_destroy` 쌍 | (소유권, `Drop`) |
+| `toulmin.NewGraph("name")` | `new Graph("name")` | `Graph("name")` | `toulmin_graph_create("name")` | `Graph::new("name")` |
+| `g.Rule(fn)` | `g.rule(fn)` | `g.rule(fn)` | `toulmin_graph_rule(g, fn, ud)` | `g.rule(f)?` |
+| `g.Counter(fn)` | `g.counter(fn)` | `g.counter(fn)` | `toulmin_graph_counter(g, fn, ud)` | `g.counter(f)?` |
+| `g.Except(fn)` | `g.except(fn)` | `g.except_(fn)` | `toulmin_graph_except(g, fn, ud)` | `g.except(f)?` |
+| `r.Attacks(t)` | `r.attacks(t)` | `r.attacks(t)` | `toulmin_rule_attacks(r, t)` | `r.attacks(&t)?` |
+| `r.Attacks(t, f)` | `r.attacks(t, f)` | `r.attacks(t, force=f)` | `toulmin_rule_attacks_with_force(r, t, f)` | `r.attacks_with_force(&t, f)?` |
+| `r.Supersedes(t)` | `r.supersedes(t)` | `r.supersedes(t)` | `toulmin_rule_supersedes(r, t)` | `r.supersedes(&t)?` |
+| `r.With(spec)` | `r.with(spec)` | `r.with_spec(spec)` | `toulmin_rule_with(r, spec)` | `r.with_spec(spec)?` |
+| `r.Qualifier(q)` | `r.qualifier(q)` | `r.qualifier(q)` | `toulmin_rule_qualifier(r, q)` | `r.qualifier(q)?` |
+| `r.RunOn(h)` | `r.runOn(h)` | `r.run_on(h)` | `toulmin_rule_run_on(r, h, ud)` | `r.run_on(h)` |
+| `r.Run(sub)` | `r.run(sub)` | `r.run(sub)` | `toulmin_rule_run(r, sub)` | `r.run(&sub)` |
+| (없음) | `r.id` | `r.id` | `toulmin_rule_id(r)` | `r.id()` |
+| `g.Evaluate(ctx, opt)` | `g.evaluate(ctx, opt)` | `g.evaluate(ctx, opt)` | `toulmin_graph_evaluate(g, ctx, opt, &res)` | `g.evaluate(&ctx, opt)?` |
+| `g.Run(ctx, opt)` | `g.run(ctx, opt)` | `g.run(ctx, opt)` | `toulmin_graph_run(g, ctx, opt, &rr)` | `g.run(&ctx, opt)?` |
+| `toulmin.NewContext()` | `newContext()` | `MapContext()` | `toulmin_map_context_create()` | `MapContext::new()` |
+| `specs.Find(n)` | `findSpec(specs, n)` | `find_spec(specs, n)` | `toulmin_find_spec(specs, len, n)` | `find_spec(&specs, n)` |
+| `toulmin.VerdictAbove(v)` | `verdictAbove(v)` | `verdict_above(v)` | `toulmin_verdict_above(v)` | `verdict_above(v)` |
+| `toulmin.NoResult` | `noResult` | `no_result` | `toulmin_no_result()` | `no_result()` |
+| `toulmin.RunCases(t, g, cs)` | `TestCase` 타입만 | `TestCase` 타입만 | `toulmin_run_cases(g, cs, n, buf, len)` | `TestCase` 타입만 |
+| (GC) | (GC) | (GC) | `toulmin_*_destroy` 쌍 | (소유권, `Drop`) |
 
 ## 5개 포트 동작 일치 검증표
 
@@ -289,8 +289,8 @@ for c in &cases {
 | 보상 체인, 예외 강도 0.5 | 1/3 | 1/3 | 1/3 | 1/3 | 1/3 |
 | qualifier 0.0 | -1.0 | -1.0 | -1.0 | -1.0 | -1.0 |
 | 비활성 규칙 | 결과 없음 | 결과 없음 | 결과 없음 | 결과 없음 | 결과 없음 |
-| defeats 순환 | error | throw | raise | `RC_ERR_CYCLE` | `ErrorKind::Cycle` |
-| run 순환 / 깊이 초과 | error | throw | raise | `RC_ERR_RUN_CYCLE` / `RC_ERR_RUN_DEPTH` | `ErrorKind::RunCycle` / `ErrorKind::RunDepth` |
+| defeats 순환 | error | throw | raise | `TOULMIN_ERR_CYCLE` | `ErrorKind::Cycle` |
+| run 순환 / 깊이 초과 | error | throw | raise | `TOULMIN_ERR_RUN_CYCLE` / `TOULMIN_ERR_RUN_DEPTH` | `ErrorKind::RunCycle` / `ErrorKind::RunDepth` |
 | Run: Active만 발화, 핸들러→하위그래프, verdict 격리 | 동일 | 동일 | 동일 | 동일 | 동일 |
 
 검증표의 값은 `tests/`의 시험(Python·TS·C 포트 시험을 옮긴 것)이 같은 허용 오차로 확인한다.
@@ -308,6 +308,10 @@ for c in &cases {
 | Rule 빌더 | `attacks`, `attacks_with_force`, `supersedes`, `with_spec`, `qualifier`, `run_on`, `run`, `id` |
 | Run | `RunResult`, `Trace`(`all`/`get`/`ctx`), `NodeHandler` |
 | 테스트 | `Expectation`, `verdict_above/at_most/between`, `no_result`, `TestCase` |
+
+## 이름
+
+이 프로젝트는 철학자 스티븐 툴민(Stephen Toulmin, 1922–2009)의 논증 모델을 구현하며, 이름도 그 모델에서 따왔다. 툴민 본인, 유족, 관련 기관과 관계가 없고 그들의 승인이나 후원을 받지 않은 독립 프로젝트다.
 
 ## License
 

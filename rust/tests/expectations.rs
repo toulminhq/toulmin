@@ -1,7 +1,7 @@
 //! Port of toulminpy/tests/test_expectations.py.
 //! Python raises AssertionError on failure; Rust expectations return `Err(reason)`.
 
-use rulecat::{no_result, verdict_above, verdict_at_most, verdict_between, EvalResult};
+use toulmin::{no_result, verdict_above, verdict_at_most, verdict_between, EvalResult};
 
 fn result(v: f64) -> Vec<EvalResult> {
     vec![EvalResult {

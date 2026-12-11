@@ -1,11 +1,11 @@
-//! Port of toulminpy `src/rulecat/test_graph.py`.
+//! Port of toulminpy `src/toulmin/test_graph.py`.
 
 use std::any::Any;
 use std::cell::RefCell;
 use std::error::Error as StdError;
 use std::rc::Rc;
 
-use rulecat::{
+use toulmin::{
     Context, ErrorKind, EvalOption, Graph, IntoVerdict, MapContext, Spec, Trace, TraceEntry,
 };
 

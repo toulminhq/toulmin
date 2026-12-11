@@ -1,4 +1,4 @@
-//! rulecat — Toulmin 논증 모델 기반 규칙 엔진의 Rust 포트.
+//! toulmin — Toulmin 논증 모델 기반 규칙 엔진의 Rust 포트.
 //!
 //! 규칙은 함수, 예외는 그래프 간선이다. Go 코어(`toulmingo/pkg/toulmin`)와
 //! Python·TypeScript·C 포트와 동작을 일치시킨다.
@@ -15,13 +15,13 @@
 //!
 //! ```
 //! use std::rc::Rc;
-//! use rulecat::{Context, Graph, MapContext};
+//! use toulmin::{Context, Graph, MapContext};
 //!
 //! let g = Graph::new("api:access");
-//! let auth = g.rule(|ctx: &dyn Context, _: &[Rc<dyn rulecat::Spec>]| {
+//! let auth = g.rule(|ctx: &dyn Context, _: &[Rc<dyn toulmin::Spec>]| {
 //!     Ok((ctx.get("user").is_some(), None))
 //! }).unwrap();
-//! let blocked = g.counter(|ctx: &dyn Context, _: &[Rc<dyn rulecat::Spec>]| {
+//! let blocked = g.counter(|ctx: &dyn Context, _: &[Rc<dyn toulmin::Spec>]| {
 //!     Ok((ctx.get("blocked").is_some(), None))
 //! }).unwrap();
 //! blocked.attacks(&auth).unwrap();
