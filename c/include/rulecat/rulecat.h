@@ -5,7 +5,7 @@
 #include <stddef.h>
 
 /* 라이브러리 버전 (SemVer 문자열) */
-#define RC_VERSION "0.3.0"
+#define RC_VERSION "0.10.0"
 
 #ifdef __cplusplus
 extern "C" {
