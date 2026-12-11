@@ -1,5 +1,5 @@
 import pytest
-from rulecat import EvalResult, verdict_above, verdict_at_most, verdict_between, no_result
+from toulmin import EvalResult, verdict_above, verdict_at_most, verdict_between, no_result
 
 
 def _result(v: float) -> list[EvalResult]:

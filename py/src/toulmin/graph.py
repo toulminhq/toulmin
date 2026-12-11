@@ -2,19 +2,19 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from rulecat.types import (
+from toulmin.types import (
     Context, EvalMethod, EvalOption, EvalResult, Strength, TraceEntry,
     RunResult,
 )
-from rulecat.trace import Trace
-from rulecat.defeat_edge import DefeatEdge
-from rulecat.rule_meta import RuleMeta
-from rulecat.rule import Rule
-from rulecat.rule_id import rule_id
-from rulecat.short_name import short_name
-from rulecat.to_verdict import to_verdict
-from rulecat.detect_cycle import detect_cycle
-from rulecat.detect_run_cycle import detect_run_cycle
+from toulmin.trace import Trace
+from toulmin.defeat_edge import DefeatEdge
+from toulmin.rule_meta import RuleMeta
+from toulmin.rule import Rule
+from toulmin.rule_id import rule_id
+from toulmin.short_name import short_name
+from toulmin.to_verdict import to_verdict
+from toulmin.detect_cycle import detect_cycle
+from toulmin.detect_run_cycle import detect_run_cycle
 
 
 run_max_depth = 64  # 깊이 백스톱

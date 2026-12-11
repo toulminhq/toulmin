@@ -3,9 +3,9 @@ import unittest
 
 import pytest
 
-from rulecat import Graph, MapContext, TraceEntry
-from rulecat.graph import run_max_depth
-from rulecat.types import EvalOption
+from toulmin import Graph, MapContext, TraceEntry
+from toulmin.graph import run_max_depth
+from toulmin.types import EvalOption
 
 
 class RunTest(unittest.TestCase):
@@ -57,7 +57,7 @@ class RunTest(unittest.TestCase):
     def test_trace_exposes_verdict_for_other_nodes(self):
         # gradient/verdict query from a handler via the trace list.
         g = Graph("t")
-        from rulecat.short_name import short_name
+        from toulmin.short_name import short_name
         branch = []
         w = g.rule(lambda ctx, specs: (True, None))
         c = g.counter(lambda ctx, specs: (True, None))
@@ -390,7 +390,7 @@ def test_except_gate_and_counter_combine():
 
 
 def test_strict_ignores_counter_and_except():
-    from rulecat.types import Strength
+    from toulmin.types import Strength
     g = Graph("t")
     w = g.rule(_const(0.5))
     g.rules[0].strength = int(Strength.STRICT)

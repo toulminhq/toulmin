@@ -4,8 +4,8 @@
 반영하고 반박(counter)은 반영하지 않는다.
 """
 import pytest
-from rulecat import EvalOption, Graph, MapContext, Strength
-from rulecat.short_name import short_name
+from toulmin import EvalOption, Graph, MapContext, Strength
+from toulmin.short_name import short_name
 
 
 def general_discount(ctx, specs):

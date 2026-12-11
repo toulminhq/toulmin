@@ -9,7 +9,7 @@ This product includes software developed by third parties.
 ================================================================================
 
 --------------------------------------------------------------------------------
-Python (PyPI package: rulecat)
+Python (PyPI package: toulmin)
 --------------------------------------------------------------------------------
 No runtime dependencies (project.dependencies = []). The optional "dev"
 dependency (pytest) is test-only and is not distributed.

@@ -1,6 +1,6 @@
 import pytest
 
-from rulecat.format_float import format_float
+from toulmin.format_float import format_float
 
 
 @pytest.mark.parametrize("v,want", [

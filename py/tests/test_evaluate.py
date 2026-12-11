@@ -1,5 +1,5 @@
 import pytest
-from rulecat import Graph, MapContext
+from toulmin import Graph, MapContext
 
 
 def test_single_warrant():

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from rulecat.types import Context, TraceEntry
+from toulmin.types import Context, TraceEntry
 
 
 class Trace:

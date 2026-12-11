@@ -2,12 +2,12 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING, Any
 
-from rulecat.attack_force import attack_force
-from rulecat.rule_id import rule_id
+from toulmin.attack_force import attack_force
+from toulmin.rule_id import rule_id
 
 if TYPE_CHECKING:
-    from rulecat.graph import Graph
-    from rulecat.types import Spec
+    from toulmin.graph import Graph
+    from toulmin.types import Spec
 
 
 class Rule:
@@ -24,7 +24,7 @@ class Rule:
         target의 분모에 F·(v+1)/2를 더하고, 예외(except)는 target의 적용도에
         1 − F·(v+1)/2를 곱한다. NaN·범위 밖이면 ValueError.
         """
-        from rulecat.defeat_edge import DefeatEdge
+        from toulmin.defeat_edge import DefeatEdge
         f = attack_force(force)
         self._graph.defeats.append(DefeatEdge(from_=self.id, to=target.id, force=f))
 
@@ -36,7 +36,7 @@ class Rule:
         strict 규칙은 a_eff = (v+1)/2다. 예외가 이 규칙을 완전히 막으면 배제도 풀린다.
         간선은 h-Categoriser 순회에 들어가지 않고 TraceEntry.excluded만 정한다.
         """
-        from rulecat.defeat_edge import DefeatEdge
+        from toulmin.defeat_edge import DefeatEdge
         self._graph.supersedes.append(DefeatEdge(from_=self.id, to=target.id))
 
     def with_spec(self, spec: Spec) -> Rule:

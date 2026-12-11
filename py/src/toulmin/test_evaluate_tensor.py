@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from rulecat import Graph, MapContext
-from rulecat.evaluate_tensor import evaluate_tensor
+from toulmin import Graph, MapContext
+from toulmin.evaluate_tensor import evaluate_tensor
 
 needs_torch = pytest.mark.skipif(
     importlib.util.find_spec("torch") is None, reason="torch not installed"
@@ -176,6 +176,6 @@ def test_rejects_bad_input():
 
 
 def test_import_does_not_need_torch():
-    code = "import sys, rulecat; print('torch' in sys.modules)"
+    code = "import sys, toulmin; print('torch' in sys.modules)"
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "False"

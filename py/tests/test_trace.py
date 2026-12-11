@@ -1,4 +1,4 @@
-from rulecat import Graph, MapContext, EvalOption
+from toulmin import Graph, MapContext, EvalOption
 
 
 def test_trace_entries():

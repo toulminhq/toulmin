@@ -28,7 +28,7 @@ def evaluate_tensor(
 
     예외의 곱은 로그 공간이 아니라 직접 곱이다. 1 − x를 잘라 로그를 쓰면 완전 기각(F · a = 1)의
     판정이 정확히 -1이 되지 않는다. strict·supersedes·trace·run은 이 함수의 범위 밖이다.
-    torch는 이 함수를 부를 때만 불러온다(`pip install rulecat[torch]`).
+    torch는 이 함수를 부를 때만 불러온다(`pip install toulmin[torch]`).
     """
     import torch
 

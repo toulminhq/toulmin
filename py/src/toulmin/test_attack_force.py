@@ -1,6 +1,6 @@
 import pytest
 
-from rulecat.attack_force import attack_force
+from toulmin.attack_force import attack_force
 
 
 @pytest.mark.parametrize("f", [0, 0.0, 0.3, 1, 1.0])

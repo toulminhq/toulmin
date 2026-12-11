@@ -4,7 +4,7 @@ from enum import IntEnum
 from typing import Any, Callable, Protocol, runtime_checkable, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from rulecat.trace import Trace
+    from toulmin.trace import Trace
 
 
 @runtime_checkable

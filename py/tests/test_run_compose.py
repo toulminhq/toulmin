@@ -1,5 +1,5 @@
 import pytest
-from rulecat import Graph, MapContext
+from toulmin import Graph, MapContext
 
 
 def _active(ctx, specs):
@@ -146,7 +146,7 @@ def test_run_cycle_raises():
 
 
 def test_depth_guard_raises_on_long_chain():
-    from rulecat.graph import run_max_depth
+    from toulmin.graph import run_max_depth
 
     def chain_rule(ctx, specs):
         return (True, "chain")

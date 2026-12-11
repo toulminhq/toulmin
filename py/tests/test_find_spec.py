@@ -1,4 +1,4 @@
-from rulecat import find_spec
+from toulmin import find_spec
 
 
 class TestSpec:

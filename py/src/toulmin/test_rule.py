@@ -3,7 +3,7 @@ import unittest
 
 import pytest
 
-from rulecat import Graph, MapContext
+from toulmin import Graph, MapContext
 
 
 def _r(ctx, specs):

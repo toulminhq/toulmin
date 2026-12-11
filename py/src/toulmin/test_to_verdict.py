@@ -1,6 +1,6 @@
 import pytest
 
-from rulecat.to_verdict import to_verdict
+from toulmin.to_verdict import to_verdict
 
 
 def test_to_verdict_bool_before_int():

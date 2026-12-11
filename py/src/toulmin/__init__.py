@@ -1,4 +1,4 @@
-from rulecat.types import (
+from toulmin.types import (
     Context, Spec, RuleFunc,
     Strength, EvalMethod,
     EvalOption, EvalResult, TraceEntry,
@@ -6,16 +6,16 @@ from rulecat.types import (
     find_spec,
     NodeHandler, RunResult,
 )
-from rulecat.trace import Trace
-from rulecat.context import MapContext
-from rulecat.graph import Graph
-from rulecat.rule import Rule
-from rulecat.expectations import (
+from toulmin.trace import Trace
+from toulmin.context import MapContext
+from toulmin.graph import Graph
+from toulmin.rule import Rule
+from toulmin.expectations import (
     verdict_above, verdict_at_most, verdict_between, no_result,
 )
-from rulecat.detect_cycle import detect_cycle
-from rulecat.detect_run_cycle import detect_run_cycle
-from rulecat.evaluate_tensor import evaluate_tensor  # torch는 이 함수를 부를 때만 불러온다
+from toulmin.detect_cycle import detect_cycle
+from toulmin.detect_run_cycle import detect_run_cycle
+from toulmin.evaluate_tensor import evaluate_tensor  # torch는 이 함수를 부를 때만 불러온다
 
 __all__ = [
     "Context", "Spec", "RuleFunc",

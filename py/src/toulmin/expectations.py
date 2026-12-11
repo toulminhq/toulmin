@@ -1,5 +1,5 @@
 from __future__ import annotations
-from rulecat.types import EvalResult, Expectation
+from toulmin.types import EvalResult, Expectation
 
 
 def verdict_above(v: float) -> Expectation:

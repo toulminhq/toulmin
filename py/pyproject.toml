@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "rulecat"
+name = "toulmin"
 version = "0.10.0"
 description = "Toulmin argumentation-based rule engine for Python"
 requires-python = ">=3.10"
@@ -15,5 +15,5 @@ dev = ["pytest>=8.0"]
 torch = ["torch>=2.0"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/rulecat"]
+packages = ["src/toulmin"]
 exclude = ["**/test_*.py"]

@@ -3,7 +3,7 @@ import math
 import numbers
 from typing import Any
 
-from rulecat.format_float import format_float
+from toulmin.format_float import format_float
 
 
 def to_verdict(v: Any) -> float:

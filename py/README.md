@@ -1,13 +1,13 @@
 # toulminpy
 
-Python port of [toulmin](https://github.com/toulminhq/toulmin), the Toulmin argumentation-based rule engine. Packaged as `rulecat`. Rules are functions. Exceptions are graph edges.
+Python port of [toulmin](https://github.com/toulminhq/toulmin), the Toulmin argumentation-based rule engine. Packaged as `toulmin`. Rules are functions. Exceptions are graph edges.
 
 Concepts shared by every port (defeats graph, verdict, graded rules, attack force, Run) are described in the [toulmin index repository](https://github.com/toulminhq/toulmin). This README covers the Python API.
 
 ## Install
 
 ```bash
-pip install rulecat          # planned
+pip install toulmin          # planned
 ```
 
 ## Quick start
@@ -69,14 +69,18 @@ There is no table-driven test runner: `TestCase` and the expectation helpers are
 
 ## Tensor evaluation (optional)
 
-`evaluate_tensor` computes the same verdicts for a whole graph at once with PyTorch (`pip install rulecat[torch]`; `import rulecat` does not need torch). Nodes are in topological order; `f_counter[..., i, j]` and `f_except[..., i, j]` hold the force of attacker `j < i` on target `i` (anything on or above the diagonal is an error). Leading batch dimensions broadcast, and the result is differentiable.
+`evaluate_tensor` computes the same verdicts for a whole graph at once with PyTorch (`pip install toulmin[torch]`; `import toulmin` does not need torch). Nodes are in topological order; `f_counter[..., i, j]` and `f_except[..., i, j]` hold the force of attacker `j < i` on target `i` (anything on or above the diagonal is an error). Leading batch dimensions broadcast, and the result is differentiable.
 
 ```python
-from rulecat import evaluate_tensor
+from toulmin import evaluate_tensor
 verdict, applicability = evaluate_tensor(v, q, f_counter, f_except)  # v [..., N], q [N], f_* [..., N, N]
 ```
 
 Each attacker contributes its final verdict, as in `Graph.evaluate` (exact, no approximation). `by_level=True` evaluates independent nodes together with the same values. Strict, `supersedes`, trace and `run` are not covered.
+
+## Name
+
+This project implements the argumentation model of the philosopher Stephen Toulmin (1922–2009) and takes its name from that model. It is an independent project. It is not affiliated with, endorsed by, or sponsored by Stephen Toulmin, his estate, or any institution associated with him.
 
 ## License
 

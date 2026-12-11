@@ -1,5 +1,5 @@
 import pytest
-from rulecat import Graph, MapContext
+from toulmin import Graph, MapContext
 
 
 def _auth(ctx, specs):
@@ -26,7 +26,7 @@ def _build_access_control():
 
 
 def short_of(rule):
-    from rulecat.short_name import short_name
+    from toulmin.short_name import short_name
     return short_name(rule.id)
 
 

@@ -1,7 +1,7 @@
 import unittest
 
-from rulecat import Graph
-from rulecat.detect_run_cycle import detect_run_cycle
+from toulmin import Graph
+from toulmin.detect_run_cycle import detect_run_cycle
 
 
 def _active(ctx, specs):

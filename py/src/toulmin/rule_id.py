@@ -2,7 +2,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from rulecat.func_id import func_id
+from toulmin.func_id import func_id
 
 
 def rule_id(fn: Any, specs: list[Any]) -> str:
