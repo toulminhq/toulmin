@@ -1,0 +1,25 @@
+//ff:func feature=engine type=util control=sequence
+//ff:what TestSpecsSet — writes to the out path, ignores in spec of same name, no-op without out, invalid path error
+package toulmin
+
+import "testing"
+
+func TestSpecsSet(t *testing.T) {
+	ctx := NewContext()
+	specs := Specs{InSpec{Name: "total", Path: []string{"in"}}, OutSpec{Name: "total", Path: []string{"sum"}}, OutSpec{Name: "bad"}}
+	if err := specs.Set(ctx, "total", int64(3)); err != nil {
+		t.Fatal(err)
+	}
+	if v, _ := ctx.Get("sum"); v != int64(3) {
+		t.Fatalf("got %v", v)
+	}
+	if _, ok := ctx.Get("in"); ok {
+		t.Fatal("wrote to in path")
+	}
+	if err := specs.Set(ctx, "none", 1); err != nil {
+		t.Fatal("undeclared output must be a no-op")
+	}
+	if err := specs.Set(ctx, "bad", 1); err == nil {
+		t.Fatal("want invalid path error")
+	}
+}

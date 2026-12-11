@@ -1,0 +1,5 @@
+//ff:func feature=engine type=rule control=sequence
+//ff:what RegBool — test bool-form rule registered in sample Registries
+package toulmin
+
+func RegBool(ctx Context, specs Specs) (bool, any) { return true, nil }

@@ -1,0 +1,28 @@
+{
+  "name": "rulecat",
+  "version": "0.1.0",
+  "description": "Toulmin argumentation-based rule engine for TypeScript",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.12",
+    "typescript": "^5.8",
+    "vitest": "^4.1.12"
+  },
+  "license": "MIT"
+}
