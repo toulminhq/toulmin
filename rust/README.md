@@ -1,0 +1,314 @@
+# rulecat (Rust 포트)
+
+Toulmin 논증 모델 기반 규칙 엔진의 Rust 포트. **규칙은 함수, 예외는 그래프 간선이다.**
+Go 코어([toulmingo](https://github.com/toulminhq/toulmingo)의 `pkg/toulmin`), TypeScript([toulmints](https://github.com/toulminhq/toulmints)), Python([toulminpy](https://github.com/toulminhq/toulminpy)), C([toulminc](https://github.com/toulminhq/toulminc)) 포트와 동작을 일치시킨다.
+모든 포트가 공유하는 개념과 다른 언어 저장소 목록은 [toulmin 색인 저장소](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다.
+
+verdict는 h-Categoriser로 계산하는 연속값 `[-1, +1]`이다:
+
+```
+a       = (v + 1) / 2                              자기 적용도 (v = 규칙 함수의 verdict)
+S       = Σ_반박  F · (v_j + 1) / 2                 반박(Counter): 분모
+a_eff   = a · Π_예외 (1 − F · (v_j + 1) / 2)        예외(Except): 곱셈 게이트
+raw     = q · a_eff / (1 + S)
+verdict = 2 × raw − 1
+```
+
+`+1.0` 확정 · `0.0` 미결 · `-1.0` 완전 반박. 이진값이 아니며 프레임워크가 해석한다
+(예: 보안 `verdict ≤ 0` → deny). `v_j`는 공격자의 verdict, `F`는 간선 강도(기본 1),
+`q`는 Qualifier다. 자세한 내용은 아래 [등급 규칙, 예외, 공격 강도](#등급-규칙-예외-공격-강도)를 본다.
+
+## 빌드
+
+```bash
+cargo build
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+```
+
+- Rust 2021 에디션, 외부 의존성 0개(표준 라이브러리만 쓴다).
+- 크레이트 이름은 다른 포트와 같은 `rulecat`이다.
+
+## 사용
+
+crates.io에는 아직 올리지 않았다. git 의존성으로 쓴다:
+
+```toml
+[dependencies]
+rulecat = { git = "https://github.com/toulminhq/toulminrust" }
+```
+
+## Quick start — access control
+
+킬러 예제(접근 제어)를 Rust로. 규칙 함수 3개 + 그래프 구성 + evaluate + 결과 출력.
+
+```rust
+use std::any::Any;
+use std::error::Error;
+use std::rc::Rc;
+
+use rulecat::{Context, Graph, MapContext, Spec};
+
+type Out = Result<(bool, Option<Rc<dyn Any>>), Box<dyn Error>>;
+
+fn ip(ctx: &dyn Context) -> Option<&'static str> {
+    ctx.get("ip").and_then(|v| v.downcast_ref::<&'static str>().copied())
+}
+
+// 규칙 = 함수. 각 함수(클로저 리터럴)는 타입이 달라 서로 다른 규칙이다.
+fn is_authenticated(ctx: &dyn Context, _: &[Rc<dyn Spec>]) -> Out {
+    Ok((ctx.get("user").is_some(), None))
+}
+fn is_ip_blocked(ctx: &dyn Context, _: &[Rc<dyn Spec>]) -> Out {
+    Ok((matches!(ip(ctx), Some("6.6.6.6" | "10.6.6.6")), None))
+}
+fn is_internal_ip(ctx: &dyn Context, _: &[Rc<dyn Spec>]) -> Out {
+    Ok((ip(ctx).is_some_and(|ip| ip.starts_with("10.")), None))
+}
+
+fn main() -> Result<(), rulecat::Error> {
+    let g = Graph::new("api:access");
+    let auth = g.rule(is_authenticated)?;
+    let blocked = g.counter(is_ip_blocked)?;
+    let exempt = g.except(is_internal_ip)?;
+    blocked.attacks(&auth)?; // 차단 IP가 인증을 공격
+    exempt.attacks(&blocked)?; // 내부 IP가 차단을 무력화 (예외의 예외)
+
+    let ctx: Rc<dyn Context> = Rc::new(MapContext::new());
+    ctx.set("user", Rc::new("alice"));
+    ctx.set("ip", Rc::new("10.6.6.6")); // 차단 + 내부 → except가 차단을 게이트
+
+    let results = g.evaluate(&ctx, None)?;
+    println!("verdict={:+.3}", results[0].verdict); // +1.000 → allow
+    Ok(())
+}
+```
+
+요청이 진화해도 매번 2줄 추가일 뿐 구조는 그대로다.
+`blocked.attacks(&auth)`, `exempt.attacks(&blocked)` — 예외의 예외가 간선 하나다.
+완전히 해당하는 예외는 차단 규칙의 적용도를 0으로 만들므로 인증 verdict는 `+1`로 돌아온다.
+
+## 등급 규칙, 예외, 공격 강도
+
+Go 코어와 같은 의미론이다. 규칙 함수는 예/아니오 대신 **얼마나 해당하는지**를 낼 수 있다.
+
+### 규칙 함수 — `RuleFunc<V>`
+
+```rust,ignore
+Fn(&dyn Context, &[Rc<dyn Spec>]) -> Result<(V, Option<Rc<dyn Any>>), Box<dyn Error>>
+// V = f64 (verdict) 또는 bool (옛 시그니처 호환)
+```
+
+| verdict | 의미 |
+|---|---|
+| `+1.0` | 완전히 해당 (bool 규칙의 `true`) |
+| `0.0` | **반쯤 해당** |
+| `-1.0` | 해당 없음 (bool 규칙의 `false`) |
+
+**해당 없음은 0이 아니라 −1이다. 0은 '반쯤 해당'이다.** bool 습관대로 "아니오"를
+`0.0`으로 내면 규칙이 꺼지지 않는다. 적용도 0.5로 Active인 채 남고, 공격자도
+평가되고, 그래프에 계속 반영된다. 판정이 조용히 틀어진다. **엔진은 이 실수를 검출하지 못한다 —
+0은 합법적인 값이므로 사용자가 알아서 조심해야 한다.** 해당하지 않으면 `-1.0`을 낸다.
+
+- `v`는 `[-1, +1]` 안이어야 한다. NaN이나 범위 밖 값(±inf 포함)이면 평가가 멈추고
+  `ErrorKind::Rule` 오류 `rule "<id>": rule verdict <v> out of range [-1, 1]`을 돌려준다
+  (규칙 함수가 `Err`를 돌려준 경우와 같은 종류이며, 그때는 `source()`가 원래 오류다).
+- `v > -1`이면 Active다. `v == -1`일 때만 공격자 평가를 건너뛴다(지연 평가).
+- `TraceEntry::rule_verdict`에 규칙 자신의 `v`가 남는다(실행되지 않은 노드는 `-1`).
+  `activated`는 `rule_verdict > -1`과 같다.
+- `EvalResult::applicability`는 warrant의 `a_eff`(아래)다.
+- `f64` 규칙과 `bool` 규칙은 한 그래프에 섞어 쓸 수 있다.
+
+### 반박(Counter)과 예외(Except)
+
+- **반박**(`g.counter`, 그리고 예외가 아닌 모든 공격자)은 결론에 맞서는 주장이다.
+  분모 `S`에 들어간다.
+- **예외**(`g.except`, `Strength::Defeater`)는 "이 경우엔 규칙이 적용되지 않는다"는 말이다.
+  분모에 더하지 않고 대상의 적용도를 곱셈으로 깎는다. 완전히 해당하는 예외 하나면 대상은
+  `-1`이 된다. 반쯤 해당하는 예외 셋이면 적용도가 `(1 − 0.75)³ ≈ 0.016`만 남는다.
+- `Strength::Strict` 노드는 반박과 예외를 모두 무시한다.
+
+### 공격 강도 — `attacks_with_force`
+
+```rust,ignore
+blocked.attacks(&auth)?;                    // F = 1
+hint.attacks_with_force(&auth, 0.3)?;       // 약한 반박
+partial.attacks_with_force(&rule, 0.5)?;    // 적용도를 최대 절반만 깎는 예외
+```
+
+`F ∈ [0, 1]`은 반박 항과 예외 게이트 양쪽에 곱해진다. NaN이거나 범위 밖이면 간선을 추가하지
+않고 `ErrorKind::InvalidArg` 오류(`toulmin: force must be between 0.0 and 1.0`)를 돌려준다.
+다른 그래프의 규칙을 공격해도 `ErrorKind::InvalidArg`다(C 포트와 같다).
+
+### Qualifier
+
+`rule.qualifier(q)`는 `q ∈ [0, 1]`만 받고 NaN·범위 밖이면 `ErrorKind::InvalidArg`
+(`toulmin: qualifier must be between 0.0 and 1.0`)다.
+
+## 배제 — `supersedes`
+
+```rust,ignore
+vip.supersedes(&general)?;   // vip의 a_eff > 0이면 general을 집계에서 배제
+```
+
+`attacks`와 달리 h-Categoriser에 들어가지 않는 크리스프 우선권이다. 배제자의 적용도
+`a_eff = (v+1)/2 · Π_예외 (1 − F·(v_j+1)/2)`가 0보다 크면 대상의 `TraceEntry::excluded`가
+`true`가 된다(보고 전용, 대상 verdict는 그대로). 예외 게이트는 반영하고 반박은 반영하지 않으며,
+`Strength::Strict` 배제자는 `a_eff = (v+1)/2`다. a_eff가 일부만 남아도 전부 배제한다.
+
+- VIP 할인이 일반 할인을 배제할 때 "정지된 VIP" 예외가 VIP 할인을 완전히 막으면(a_eff 0)
+  일반 할인은 배제되지 않는다. 예외 force가 0.5면(a_eff 0.5) 배제된다. 반박은 배제를 풀지 않는다.
+- 배제된 노드도 자기 배제권을 유지한다(x ⊐ y ⊐ z에서 y가 배제돼도 z는 배제된다).
+- supersede 간선 순환은 `ErrorKind::Cycle`(`toulmin: supersede cycle detected at …`).
+- Run trace와 Evaluate trace(`EvalOption::trace`, 워런트별) 모두 `excluded`를 채운다.
+
+## Rust 규약
+
+다른 포트에는 없는, Rust 포트를 쓰기 위한 규약이다.
+
+### 오류 처리 — `Result<_, rulecat::Error>`
+
+- 등록(`g.rule/counter/except`), 간선(`attacks`, `attacks_with_force`, `supersedes`),
+  검증이 있는 빌더(`with_spec`, `qualifier`), `evaluate`, `run`은 `Result`를 돌려준다.
+  잘못된 인자는 선언하는 그 자리에서 실패한다(C 포트처럼 지연 래치하지 않는다).
+- `Error::kind()`는 C 포트 상태 코드에 대응하는 `ErrorKind`(`InvalidArg`, `Duplicate`, `Cycle`,
+  `Rule`, `Handler`, `RunCycle`, `RunDepth`)다. `Display`는 다른 포트와 같은 메시지이고,
+  `source()`는 원인 사슬(규칙 함수·핸들러 오류, 하위 그래프 Run 오류)이다.
+
+### 규칙 정체성 — 함수 타입
+
+규칙 정체성은 함수의 **타입**(`TypeId`)이다. ID는 `<타입 이름>_<N>`이고 짧은 이름은 마지막 `::` 뒤다.
+
+- 함수 항목과 클로저 리터럴은 저마다 타입이 달라서 서로 다른 규칙이다.
+- 같은 함수를 한 그래프에 두 번 등록하면 `ErrorKind::Duplicate`
+  (`duplicate rule registration: <id>`)다.
+- 한 팩토리 함수가 만든 클로저들은 타입이 같으므로 같은 함수로 본다. 다른 기준으로 재사용하려면
+  `with_spec(spec)`으로 구분한다(C의 `user_data`·`rc_rule_with`와 같은 역할).
+- `fn` 포인터(`fn(...) -> ...` 타입)로 바꿔 넘기면 모든 함수가 같은 타입이 되므로 쓰지 않는다.
+
+### Spec
+
+`Spec`은 `Debug`를 요구하는 트레이트다(`spec_name`, `validate`). 규칙 ID에는 `Debug` 출력이
+정체성 문자열로 들어간다(Python `json.dumps(__dict__)`, TS `JSON.stringify`, C `id()` 대응).
+`with_spec`은 `validate`가 실패하면 spec을 붙이지 않고 `ErrorKind::InvalidArg`를 돌려준다.
+
+### 공유와 스레드
+
+`Graph`·`Rule`은 `Rc` 핸들이라 복제하면 같은 그래프를 가리킨다. `Context`의 `set`은 `&self`를
+받으므로(내부 가변성) Run 핸들러가 `trace.ctx()`로 값을 쓸 수 있다. 단일 스레드 가정이다
+(`Send`/`Sync`가 아니다. Go 코어도 그래프를 동시에 고치지 않는다).
+
+## Run / RunOn — 판단 후 행동
+
+`g.evaluate`는 판단만 하고 반환한다(순수·멱등). `g.run`은 먼저 full pass로
+판단한 뒤, **Active** 노드마다 핸들러를 발화한다. 노드는 `activated && verdict > 0`일 때만
+Active다 — 그것이 유일한 이벤트다. `activated`는 규칙 자신의 `v > -1`이다.
+
+```rust,ignore
+let r = g
+    .rule(is_authenticated)?
+    .run_on(|e: &TraceEntry, _t: &Trace| -> Result<(), Box<dyn Error>> {
+        println!("fired: {} (verdict={:+.3})", e.name, e.verdict);
+        Ok(()) // Err면 Run이 ErrorKind::Handler로 중단
+    })
+    .run(&notify_subgraph); // Active → 하위 그래프 Run (실행 합성)
+
+let rr = g.run(&ctx, None)?;
+for e in rr.trace.all() { /* 전 노드, 등록 순서 */ }
+// rr.trace.get(name), rr.trace.ctx()로도 조회
+```
+
+- 핸들러는 등록 순서로 발화하며 첫 오류에서 Run이 중단된다
+  (`run_on "<name>": <원인>`, 하위 그래프 오류는 `run "<name>" → "<sub>": <원인>`).
+- 각 `TraceEntry`는 **Claim**(`name`) · **Ground**(`ground` = ctx 그대로) ·
+  **Backing**(`specs`) · **Verdict**와 규칙 자신의 `rule_verdict`를 노출한다 — 별도 뷰 없이
+  감사/설명이 가능하다.
+- 실행 합성: `rule.run(&sub)`은 Active 노드에서 하위 그래프 `sub`를 같은 ctx로 Run한다.
+  판단은 `attacks`로 위로, 실행은 `run`으로 아래로 합성된다. 하위 그래프 verdict는 격리(즉시
+  폐기)되고 **오류만** 전파된다. 실행 합성은 DAG여야 하며 순환은 `ErrorKind::RunCycle`,
+  깊이는 64로 제한(`ErrorKind::RunDepth`)된다.
+- Run은 `EvalOption`의 `trace`·`duration`을 강제로 끈다.
+
+## 테스트 헬퍼 — 기대값
+
+```rust,ignore
+let cases = vec![
+    TestCase { name: "authed normal".into(), context: Some(authed), option: EvalOption::default(), expect: verdict_above(0.0) },
+    TestCase { name: "anonymous".into(),     context: None,         option: EvalOption::default(), expect: no_result() },
+];
+for c in &cases {
+    let ctx = c.context.clone().unwrap_or_else(|| Rc::new(MapContext::new()));
+    let results = g.evaluate(&ctx, Some(&c.option))?;
+    (c.expect)(&results).map_err(|why| format!("[{}] {why}", c.name))?;
+}
+```
+
+`TestCase` 타입과 기대값 헬퍼만 있고, 케이스를 도는 루프는 사용자가 직접 작성한다(TS·Python과 같다).
+`Expectation`은 `Box<dyn Fn(&[EvalResult]) -> Result<(), String>>`이며 첫 결과를 본다.
+
+| 기대값 | 조건 |
+|---|---|
+| `verdict_above(v)` | verdict > v |
+| `verdict_at_most(v)` | verdict ≤ v |
+| `verdict_between(lo, hi)` | lo < verdict ≤ hi |
+| `no_result()` | 결과 0건 |
+
+## 5개 포트 API 대응표
+
+| Go | TypeScript | Python | C | Rust |
+|---|---|---|---|---|
+| `toulmin.NewGraph("name")` | `new Graph("name")` | `Graph("name")` | `rc_graph_create("name")` | `Graph::new("name")` |
+| `g.Rule(fn)` | `g.rule(fn)` | `g.rule(fn)` | `rc_graph_rule(g, fn, ud)` | `g.rule(f)?` |
+| `g.Counter(fn)` | `g.counter(fn)` | `g.counter(fn)` | `rc_graph_counter(g, fn, ud)` | `g.counter(f)?` |
+| `g.Except(fn)` | `g.except(fn)` | `g.except_(fn)` | `rc_graph_except(g, fn, ud)` | `g.except(f)?` |
+| `r.Attacks(t)` | `r.attacks(t)` | `r.attacks(t)` | `rc_rule_attacks(r, t)` | `r.attacks(&t)?` |
+| `r.Attacks(t, f)` | `r.attacks(t, f)` | `r.attacks(t, force=f)` | `rc_rule_attacks_with_force(r, t, f)` | `r.attacks_with_force(&t, f)?` |
+| `r.Supersedes(t)` | `r.supersedes(t)` | `r.supersedes(t)` | `rc_rule_supersedes(r, t)` | `r.supersedes(&t)?` |
+| `r.With(spec)` | `r.with(spec)` | `r.with_spec(spec)` | `rc_rule_with(r, spec)` | `r.with_spec(spec)?` |
+| `r.Qualifier(q)` | `r.qualifier(q)` | `r.qualifier(q)` | `rc_rule_qualifier(r, q)` | `r.qualifier(q)?` |
+| `r.RunOn(h)` | `r.runOn(h)` | `r.run_on(h)` | `rc_rule_run_on(r, h, ud)` | `r.run_on(h)` |
+| `r.Run(sub)` | `r.run(sub)` | `r.run(sub)` | `rc_rule_run(r, sub)` | `r.run(&sub)` |
+| (없음) | `r.id` | `r.id` | `rc_rule_id(r)` | `r.id()` |
+| `g.Evaluate(ctx, opt)` | `g.evaluate(ctx, opt)` | `g.evaluate(ctx, opt)` | `rc_graph_evaluate(g, ctx, opt, &res)` | `g.evaluate(&ctx, opt)?` |
+| `g.Run(ctx, opt)` | `g.run(ctx, opt)` | `g.run(ctx, opt)` | `rc_graph_run(g, ctx, opt, &rr)` | `g.run(&ctx, opt)?` |
+| `toulmin.NewContext()` | `newContext()` | `MapContext()` | `rc_map_context_create()` | `MapContext::new()` |
+| `specs.Find(n)` | `findSpec(specs, n)` | `find_spec(specs, n)` | `rc_find_spec(specs, len, n)` | `find_spec(&specs, n)` |
+| `toulmin.VerdictAbove(v)` | `verdictAbove(v)` | `verdict_above(v)` | `rc_verdict_above(v)` | `verdict_above(v)` |
+| `toulmin.NoResult` | `noResult` | `no_result` | `rc_no_result()` | `no_result()` |
+| `toulmin.RunCases(t, g, cs)` | `TestCase` 타입만 | `TestCase` 타입만 | `rc_run_cases(g, cs, n, buf, len)` | `TestCase` 타입만 |
+| (GC) | (GC) | (GC) | `rc_*_destroy` 쌍 | (소유권, `Drop`) |
+
+## 5개 포트 동작 일치 검증표
+
+| 시나리오 | Go | TS | Python | C | Rust |
+|---|---|---|---|---|---|
+| 단일 warrant | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| warrant + counter | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 보상 체인 (W←R←D, 예외 게이트) | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| 보상 체인, 예외 강도 0.5 | 1/3 | 1/3 | 1/3 | 1/3 | 1/3 |
+| qualifier 0.0 | -1.0 | -1.0 | -1.0 | -1.0 | -1.0 |
+| 비활성 규칙 | 결과 없음 | 결과 없음 | 결과 없음 | 결과 없음 | 결과 없음 |
+| defeats 순환 | error | throw | raise | `RC_ERR_CYCLE` | `ErrorKind::Cycle` |
+| run 순환 / 깊이 초과 | error | throw | raise | `RC_ERR_RUN_CYCLE` / `RC_ERR_RUN_DEPTH` | `ErrorKind::RunCycle` / `ErrorKind::RunDepth` |
+| Run: Active만 발화, 핸들러→하위그래프, verdict 격리 | 동일 | 동일 | 동일 | 동일 | 동일 |
+
+검증표의 값은 `tests/`의 시험(Python·TS·C 포트 시험을 옮긴 것)이 같은 허용 오차로 확인한다.
+
+## 공개 API 표면
+
+| 분류 | 심볼 |
+|---|---|
+| 오류 | `Error`, `ErrorKind` |
+| Context | `Context`(트레이트), `MapContext` |
+| Spec | `Spec`(트레이트), `find_spec` |
+| 타입 | `Strength`, `EvalMethod`, `EvalOption`, `EvalResult`, `TraceEntry` |
+| Graph | `Graph::new`, `rule`, `counter`, `except`, `evaluate`, `run` |
+| 규칙 함수 | `RuleFunc<V>`, `IntoVerdict`(`f64`, `bool`) |
+| Rule 빌더 | `attacks`, `attacks_with_force`, `supersedes`, `with_spec`, `qualifier`, `run_on`, `run`, `id` |
+| Run | `RunResult`, `Trace`(`all`/`get`/`ctx`), `NodeHandler` |
+| 테스트 | `Expectation`, `verdict_above/at_most/between`, `no_result`, `TestCase` |
+
+## License
+
+MIT — [`LICENSE`](LICENSE) 참조.
