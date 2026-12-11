@@ -1,0 +1,103 @@
+# toulmints
+
+[toulmin](https://github.com/toulminhq/toulmin)(Toulmin 논증 모델 기반 규칙 엔진)의 TypeScript 포트다. npm에는 `rulecat`으로 배포한다. 규칙은 함수다. 예외는 그래프 엣지다.
+
+모든 포트가 공유하는 개념(defeats graph, verdict, 등급 규칙, 공격 강도, Run)은 [toulmin 색인 저장소](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다. 이 README는 TypeScript API를 다룬다.
+
+## 설치
+
+```bash
+npm install rulecat
+```
+
+## 빠른 시작
+
+```typescript
+const isAuthenticated = (ctx, specs) => [ctx.get("user") != null, null]
+const isIPBlocked     = (ctx, specs) => [blockedIPs.has(ctx.get("ip")), null]
+const isInternalIP    = (ctx, specs) => [ctx.get("ip")?.startsWith("10."), null]
+const isRateLimited   = (ctx, specs) => [/* ... */]
+const isPremiumUser   = (ctx, specs) => [/* ... */]
+const isIncidentMode  = (ctx, specs) => [/* ... */]
+
+const g = new Graph("api:access")
+const auth    = g.rule(isAuthenticated)
+const blocked = g.counter(isIPBlocked)
+const exempt  = g.except(isInternalIP)
+blocked.attacks(auth)
+exempt.attacks(blocked)
+
+const limited  = g.counter(isRateLimited)    // 화요일: Rate limiting
+limited.attacks(auth)
+const premium  = g.except(isPremiumUser)     // 수요일: 프리미엄 면제
+premium.attacks(limited)
+const incident = g.counter(isIncidentMode)   // 목요일: 장애 대응 제한
+incident.attacks(premium)
+
+const results = g.evaluate(newContext())
+// results[0].verdict > 0: 허용
+```
+
+## 규칙 함수
+
+```typescript
+// 수 v ∈ [-1, +1] 또는 boolean (true → +1, false → -1)
+const fn: RuleFunc = (ctx, specs) => [number | boolean, unknown]
+```
+
+- `ctx` = get/set 기반의 요청별 컨텍스트 (사용자, IP, 컨텍스트)
+- `specs` = 그래프 선언 시 `.with()`로 설정되는 판정 기준
+- 반환 = `[판정 결과, 증거]`. 증거는 도메인별 자유 타입.
+
+```typescript
+const isInRole: RuleFunc = (ctx, specs) => {
+    const user = ctx.get("user")
+    if (!user) return [false, null]
+    const role = (specs[0] as RoleSpec).role
+    return [user.role === role, user.role]
+}
+```
+
+수도 boolean도 아닌 반환값(`undefined`)은 "거짓"이 아니라 오류다.
+
+## 등급 규칙, 예외, 공격 강도
+
+| | TypeScript |
+|---|---|
+| 등급 규칙 | `[number, unknown]` |
+| 공격 강도 | `attacks(t, f)` |
+| 적용도 | `EvalResult.applicability` |
+| 규칙 자체의 v | `TraceEntry.ruleVerdict` |
+| 잘못된 force·qualifier | 예외 |
+| 잘못된 규칙 verdict | 오류 |
+
+`supersedes(target)`가 크리스프 배제다. 의미론은 [toulmin 색인](https://github.com/toulminhq/toulmin/blob/main/README.ko.md#등급-규칙-예외-공격-강도)에 있다.
+
+## API
+
+| | TypeScript |
+|---|---|
+| 그래프 | `new Graph("name")` |
+| rule / counter / except | `g.rule(fn)`, `g.counter(fn)`, `g.except(fn)` |
+| 공격 | `r.attacks(t)`, `r.attacks(t, f)` |
+| 크리스프 배제 | `r.supersedes(t)` |
+| spec / qualifier | `r.with(spec)`, `r.qualifier(q)` |
+| 노드 핸들러 / 실행 합성 | `r.runOn(h)`, `r.run(sub)` |
+| 평가 / Run | `g.evaluate(ctx, opt)`, `g.run(ctx, opt)` |
+| 컨텍스트 | `newContext()` |
+| 기대값 | `verdictAbove(v)`, `verdictAtMost(v)`, `verdictBetween(lo, hi)`, `noResult` |
+
+`EvalOption`은 `method`, `trace`, `duration`을 받는다. `NodeHandler`는 `(self: TraceEntry, t: Trace) => void`이고 `t`는 `all()`, `get(name)`, `ctx()`를 제공한다.
+
+테이블 주도 러너는 없다. `TestCase` 타입과 기대값 헬퍼만 내보내며, 케이스를 도는 루프는 직접 작성한다.
+
+## 빌드와 테스트
+
+```bash
+npm run build   # tsc
+npm test        # vitest run
+```
+
+## 라이선스
+
+MIT — [`LICENSE`](LICENSE)와 [`NOTICE`](NOTICE) 참조.

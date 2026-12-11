@@ -1,0 +1,103 @@
+# toulmints
+
+TypeScript port of [toulmin](https://github.com/toulminhq/toulmin), the Toulmin argumentation-based rule engine. Published on npm as `rulecat`. Rules are functions. Exceptions are graph edges.
+
+Concepts shared by every port (defeats graph, verdict, graded rules, attack force, Run) are described in the [toulmin index repository](https://github.com/toulminhq/toulmin). This README covers the TypeScript API.
+
+## Install
+
+```bash
+npm install rulecat
+```
+
+## Quick start
+
+```typescript
+const isAuthenticated = (ctx, specs) => [ctx.get("user") != null, null]
+const isIPBlocked     = (ctx, specs) => [blockedIPs.has(ctx.get("ip")), null]
+const isInternalIP    = (ctx, specs) => [ctx.get("ip")?.startsWith("10."), null]
+const isRateLimited   = (ctx, specs) => [/* ... */]
+const isPremiumUser   = (ctx, specs) => [/* ... */]
+const isIncidentMode  = (ctx, specs) => [/* ... */]
+
+const g = new Graph("api:access")
+const auth    = g.rule(isAuthenticated)
+const blocked = g.counter(isIPBlocked)
+const exempt  = g.except(isInternalIP)
+blocked.attacks(auth)
+exempt.attacks(blocked)
+
+const limited  = g.counter(isRateLimited)    // Tuesday: rate limiting
+limited.attacks(auth)
+const premium  = g.except(isPremiumUser)     // Wednesday: premium bypass
+premium.attacks(limited)
+const incident = g.counter(isIncidentMode)   // Thursday: incident override
+incident.attacks(premium)
+
+const results = g.evaluate(newContext())
+// results[0].verdict > 0: allow
+```
+
+## Rule functions
+
+```typescript
+// number v in [-1, +1], or boolean (true → +1, false → -1)
+const fn: RuleFunc = (ctx, specs) => [number | boolean, unknown]
+```
+
+- `ctx` = context with get/set for per-request facts (user, IP, context)
+- `specs` = fixed criteria at graph declaration via `.with()` (threshold, role name, config)
+- Returns `[judgment, evidence]`. Evidence is any domain-specific type.
+
+```typescript
+const isInRole: RuleFunc = (ctx, specs) => {
+    const user = ctx.get("user")
+    if (!user) return [false, null]
+    const role = (specs[0] as RoleSpec).role
+    return [user.role === role, user.role]
+}
+```
+
+A return value that is neither a number nor a boolean (`undefined`) is an error, not "false".
+
+## Graded rules, exceptions, and attack force
+
+| | TypeScript |
+|---|---|
+| graded rule | `[number, unknown]` |
+| attack force | `attacks(t, f)` |
+| applicability | `EvalResult.applicability` |
+| rule's own v | `TraceEntry.ruleVerdict` |
+| invalid force / qualifier | throws |
+| invalid rule verdict | error |
+
+`supersedes(target)` is the crisp override. The semantics are in the [toulmin index](https://github.com/toulminhq/toulmin#graded-rules-exceptions-and-attack-force).
+
+## API
+
+| | TypeScript |
+|---|---|
+| graph | `new Graph("name")` |
+| rule / counter / except | `g.rule(fn)`, `g.counter(fn)`, `g.except(fn)` |
+| attack | `r.attacks(t)`, `r.attacks(t, f)` |
+| crisp override | `r.supersedes(t)` |
+| spec / qualifier | `r.with(spec)`, `r.qualifier(q)` |
+| node handler / execution composition | `r.runOn(h)`, `r.run(sub)` |
+| evaluate / run | `g.evaluate(ctx, opt)`, `g.run(ctx, opt)` |
+| context | `newContext()` |
+| expectations | `verdictAbove(v)`, `verdictAtMost(v)`, `verdictBetween(lo, hi)`, `noResult` |
+
+`EvalOption` takes `method`, `trace` and `duration`. A `NodeHandler` is `(self: TraceEntry, t: Trace) => void`; `t` exposes `all()`, `get(name)` and `ctx()`.
+
+There is no table-driven test runner: `TestCase` and the expectation helpers are exported, and the loop over the cases is yours to write.
+
+## Build and test
+
+```bash
+npm run build   # tsc
+npm test        # vitest run
+```
+
+## License
+
+MIT — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
