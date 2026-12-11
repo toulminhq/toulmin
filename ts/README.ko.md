@@ -1,13 +1,13 @@
 # toulmints
 
-[toulmin](https://github.com/toulminhq/toulmin)(Toulmin 논증 모델 기반 규칙 엔진)의 TypeScript 포트다. npm에는 `rulecat`으로 배포한다. 규칙은 함수다. 예외는 그래프 엣지다.
+[toulmin](https://github.com/toulminhq/toulmin)(Toulmin 논증 모델 기반 규칙 엔진)의 TypeScript 포트다. npm에는 `toulmin`으로 배포한다. 규칙은 함수다. 예외는 그래프 엣지다.
 
 모든 포트가 공유하는 개념(defeats graph, verdict, 등급 규칙, 공격 강도, Run)은 [toulmin 색인 저장소](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다. 이 README는 TypeScript API를 다룬다.
 
 ## 설치
 
 ```bash
-npm install rulecat
+npm install toulmin
 ```
 
 ## 빠른 시작
@@ -97,6 +97,10 @@ const isInRole: RuleFunc = (ctx, specs) => {
 npm run build   # tsc
 npm test        # vitest run
 ```
+
+## 이름
+
+이 프로젝트는 철학자 스티븐 툴민(Stephen Toulmin, 1922–2009)의 논증 모델을 구현하며, 이름도 그 모델에서 따왔다. 툴민 본인, 유족, 관련 기관과 관계가 없고 그들의 승인이나 후원을 받지 않은 독립 프로젝트다.
 
 ## 라이선스
 

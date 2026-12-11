@@ -1,13 +1,13 @@
 # toulmints
 
-TypeScript port of [toulmin](https://github.com/toulminhq/toulmin), the Toulmin argumentation-based rule engine. Published on npm as `rulecat`. Rules are functions. Exceptions are graph edges.
+TypeScript port of [toulmin](https://github.com/toulminhq/toulmin), the Toulmin argumentation-based rule engine. Published on npm as `toulmin`. Rules are functions. Exceptions are graph edges.
 
 Concepts shared by every port (defeats graph, verdict, graded rules, attack force, Run) are described in the [toulmin index repository](https://github.com/toulminhq/toulmin). This README covers the TypeScript API.
 
 ## Install
 
 ```bash
-npm install rulecat
+npm install toulmin
 ```
 
 ## Quick start
@@ -97,6 +97,10 @@ There is no table-driven test runner: `TestCase` and the expectation helpers are
 npm run build   # tsc
 npm test        # vitest run
 ```
+
+## Name
+
+This project implements the argumentation model of the philosopher Stephen Toulmin (1922–2009) and takes its name from that model. It is an independent project. It is not affiliated with, endorsed by, or sponsored by Stephen Toulmin, his estate, or any institution associated with him.
 
 ## License
 

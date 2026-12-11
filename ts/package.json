@@ -1,5 +1,5 @@
 {
-  "name": "rulecat",
+  "name": "toulmin",
   "version": "0.10.0",
   "description": "Toulmin argumentation-based rule engine for TypeScript",
   "type": "module",

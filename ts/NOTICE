@@ -9,7 +9,7 @@ This product includes software developed by third parties.
 ================================================================================
 
 --------------------------------------------------------------------------------
-TypeScript (npm package: rulecat)
+TypeScript (npm package: toulmin)
 --------------------------------------------------------------------------------
 No runtime (production) dependencies. The published package ("files": ["dist"])
 contains only first-party compiled code. All devDependencies (typescript,
