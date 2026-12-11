@@ -1,0 +1,83 @@
+# toulminpy
+
+Python port of [toulmin](https://github.com/toulminhq/toulmin), the Toulmin argumentation-based rule engine. Packaged as `rulecat`. Rules are functions. Exceptions are graph edges.
+
+Concepts shared by every port (defeats graph, verdict, graded rules, attack force, Run) are described in the [toulmin index repository](https://github.com/toulminhq/toulmin). This README covers the Python API.
+
+## Install
+
+```bash
+pip install rulecat          # planned
+```
+
+## Quick start
+
+```python
+g = Graph("api:access")
+auth    = g.rule(is_authenticated)
+blocked = g.counter(is_ip_blocked)
+exempt  = g.except_(is_internal_ip)
+blocked.attacks(auth)
+exempt.attacks(blocked)
+
+results = g.evaluate(MapContext())
+```
+
+## Rule functions
+
+```python
+# float v in [-1, +1], or bool (True → +1, False → -1)
+def fn(ctx: Context, specs: list[Spec]) -> tuple[float | bool, Any]: ...
+```
+
+- `ctx` = context with get/set for per-request facts (user, IP, context)
+- `specs` = fixed criteria at graph declaration via `.with_spec()` (threshold, role name, config)
+- Returns `(judgment, evidence)`. Evidence is any domain-specific type.
+
+A return value that is neither a number nor a bool (`None`) is an error, not "false".
+
+## Graded rules, exceptions, and attack force
+
+| | Python |
+|---|---|
+| graded rule | `(float, Any)` |
+| attack force | `attacks(t, force=f)` |
+| applicability | `EvalResult.applicability` |
+| rule's own v | `TraceEntry.rule_verdict` |
+| invalid force / qualifier | `ValueError` |
+| invalid rule verdict | `RuntimeError` |
+
+`supersedes(target)` is the crisp override. The semantics are in the [toulmin index](https://github.com/toulminhq/toulmin#graded-rules-exceptions-and-attack-force).
+
+## API
+
+| | Python |
+|---|---|
+| graph | `Graph("name")` |
+| rule / counter / except | `g.rule(fn)`, `g.counter(fn)`, `g.except_(fn)` |
+| attack | `r.attacks(t)`, `r.attacks(t, force=f)` |
+| crisp override | `r.supersedes(t)` |
+| spec / qualifier | `r.with_spec(spec)`, `r.qualifier(q)` |
+| node handler / execution composition | `r.run_on(h)`, `r.run(sub)` |
+| evaluate / run | `g.evaluate(ctx, opt)`, `g.run(ctx, opt)` |
+| context | `MapContext()` |
+| expectations | `verdict_above(v)`, `verdict_at_most(v)`, `verdict_between(lo, hi)`, `no_result` |
+
+`EvalOption` takes `method`, `trace` and `duration`. A `NodeHandler` is called as `h(self, t)` with the node's `TraceEntry` and a `Trace`; `t` exposes `all()`, `get(name)` and `ctx()`.
+
+There is no table-driven test runner: `TestCase` and the expectation helpers are exported, and the loop over the cases is yours to write.
+
+## Tensor evaluation (optional)
+
+`evaluate_tensor` computes the same verdicts for a whole graph at once with PyTorch (`pip install rulecat[torch]`; `import rulecat` does not need torch). Nodes are in topological order; `f_counter[..., i, j]` and `f_except[..., i, j]` hold the force of attacker `j < i` on target `i` (anything on or above the diagonal is an error). Leading batch dimensions broadcast, and the result is differentiable.
+
+```python
+from rulecat import evaluate_tensor
+verdict, applicability = evaluate_tensor(v, q, f_counter, f_except)  # v [..., N], q [N], f_* [..., N, N]
+```
+
+Each attacker contributes its final verdict, as in `Graph.evaluate` (exact, no approximation). `by_level=True` evaluates independent nodes together with the same values. Strict, `supersedes`, trace and `run` are not covered.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

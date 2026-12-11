@@ -1,0 +1,83 @@
+# toulminpy
+
+[toulmin](https://github.com/toulminhq/toulmin)(Toulmin 논증 모델 기반 규칙 엔진)의 Python 포트다. 패키지 이름은 `rulecat`이다. 규칙은 함수다. 예외는 그래프 엣지다.
+
+모든 포트가 공유하는 개념(defeats graph, verdict, 등급 규칙, 공격 강도, Run)은 [toulmin 색인 저장소](https://github.com/toulminhq/toulmin/blob/main/README.ko.md)에 있다. 이 README는 Python API를 다룬다.
+
+## 설치
+
+```bash
+pip install rulecat          # planned
+```
+
+## 빠른 시작
+
+```python
+g = Graph("api:access")
+auth    = g.rule(is_authenticated)
+blocked = g.counter(is_ip_blocked)
+exempt  = g.except_(is_internal_ip)
+blocked.attacks(auth)
+exempt.attacks(blocked)
+
+results = g.evaluate(MapContext())
+```
+
+## 규칙 함수
+
+```python
+# 실수 v ∈ [-1, +1] 또는 bool (True → +1, False → -1)
+def fn(ctx: Context, specs: list[Spec]) -> tuple[float | bool, Any]: ...
+```
+
+- `ctx` = get/set 기반의 요청별 컨텍스트 (사용자, IP, 컨텍스트)
+- `specs` = 그래프 선언 시 `.with_spec()`으로 설정되는 판정 기준
+- 반환 = `(판정 결과, 증거)`. 증거는 도메인별 자유 타입.
+
+수도 bool도 아닌 반환값(`None`)은 "거짓"이 아니라 오류다.
+
+## 등급 규칙, 예외, 공격 강도
+
+| | Python |
+|---|---|
+| 등급 규칙 | `(float, Any)` |
+| 공격 강도 | `attacks(t, force=f)` |
+| 적용도 | `EvalResult.applicability` |
+| 규칙 자체의 v | `TraceEntry.rule_verdict` |
+| 잘못된 force·qualifier | `ValueError` |
+| 잘못된 규칙 verdict | `RuntimeError` |
+
+`supersedes(target)`가 크리스프 배제다. 의미론은 [toulmin 색인](https://github.com/toulminhq/toulmin/blob/main/README.ko.md#등급-규칙-예외-공격-강도)에 있다.
+
+## API
+
+| | Python |
+|---|---|
+| 그래프 | `Graph("name")` |
+| rule / counter / except | `g.rule(fn)`, `g.counter(fn)`, `g.except_(fn)` |
+| 공격 | `r.attacks(t)`, `r.attacks(t, force=f)` |
+| 크리스프 배제 | `r.supersedes(t)` |
+| spec / qualifier | `r.with_spec(spec)`, `r.qualifier(q)` |
+| 노드 핸들러 / 실행 합성 | `r.run_on(h)`, `r.run(sub)` |
+| 평가 / Run | `g.evaluate(ctx, opt)`, `g.run(ctx, opt)` |
+| 컨텍스트 | `MapContext()` |
+| 기대값 | `verdict_above(v)`, `verdict_at_most(v)`, `verdict_between(lo, hi)`, `no_result` |
+
+`EvalOption`은 `method`, `trace`, `duration`을 받는다. `NodeHandler`는 노드의 `TraceEntry`와 `Trace`를 받아 `h(self, t)`로 불리며, `t`는 `all()`, `get(name)`, `ctx()`를 제공한다.
+
+테이블 주도 러너는 없다. `TestCase` 타입과 기대값 헬퍼만 내보내며, 케이스를 도는 루프는 직접 작성한다.
+
+## 텐서 평가 (선택)
+
+`evaluate_tensor`는 같은 판정을 PyTorch로 그래프 전체에 한꺼번에 계산한다(`pip install rulecat[torch]`. `import rulecat`에는 torch가 필요 없다). 노드는 위상 순서로 놓고, `f_counter[..., i, j]`와 `f_except[..., i, j]`에 공격자 `j < i`가 대상 `i`를 공격하는 세기를 넣는다(대각선과 그 위는 오류). 앞쪽 배치 차원은 브로드캐스트되고 결과는 미분 가능하다.
+
+```python
+from rulecat import evaluate_tensor
+verdict, applicability = evaluate_tensor(v, q, f_counter, f_except)  # v [..., N], q [N], f_* [..., N, N]
+```
+
+공격자는 `Graph.evaluate`처럼 자신의 최종 판정으로 기여한다(정확, 근사 없음). `by_level=True`는 서로 의존하지 않는 노드를 함께 계산하며 값은 같다. strict·`supersedes`·trace·`run`은 다루지 않는다.
+
+## 라이선스
+
+MIT — [`LICENSE`](LICENSE)와 [`NOTICE`](NOTICE) 참조.
